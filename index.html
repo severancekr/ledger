@@ -302,9 +302,8 @@ function viewEntry() {
   var f = S.form, h = '<div id="pendBox">' + pendCards() + '</div>';
   if (!d.hasMon) { main.innerHTML = h + '<div class="banner">' + esc(ymLabel(S.ym)) + ' 장부가 아직 만들어지지 않았습니다. 관리자에게 문의하세요.</div>'; bindPend(); return; }
   if (!canEnter()) h += '<div class="banner">' + esc(ymLabel(S.ym)) + ' 장부는 <b>확정</b>되어 입력할 수 없습니다. 위의 ‹ › 로 진행 중인 달로 이동하세요.</div>';
-  if (d.closure.status === '마감') h += '<div class="banner info">이번 달 <b>마감</b>을 눌렀습니다. 더 입력하려면 [마감] 탭에서 마감을 취소하세요.</div>';
   if (f.id) { var oe = (S.admin && S.admin.entries.filter(function (x) { return x.id === f.id; })[0]) || d.mine.filter(function (x) { return x.id === f.id; })[0]; h += '<div class="banner info">✏️ 내역을 수정하고 있습니다. (' + esc(md(f.date)) + ' ' + esc(f.vendor) + ')' + (oe ? '<br>입력자 ' + esc(oe.by) + (oe.created ? ' · ' + esc(oe.created.slice(0, 16)) : '') : '') + '</div>'; }
-  var dis = (!canEnter() || (d.closure.status === '마감' && !d.user.admin)) ? ' disabled' : '';
+  var dis = !canEnter() ? ' disabled' : '';
   h += '<div class="card"><label class="f">구분</label><div class="seg" id="kindSeg"><button data-k="운영비" class="' + (f.kind === '운영비' ? 'on' : '') + '">운영비</button><button data-k="회의비" class="' + (f.kind === '회의비' ? 'on' : '') + '">회의비</button><button data-k="기타" class="' + (f.kind === '기타' ? 'on' : '') + '">기타</button></div>';
   var items = itemsFor(f.kind);
   if (f.kind === '기타') h += '<div class="hint" style="margin-top:10px">🗂 <b>기타</b>로 등록하면 관리자가 확인해서 회의비/운영비로 분류합니다. 분류되기 전에는 예산에서 차감되지 않습니다.</div><div id="remHint" class="hint"></div></div>';
@@ -372,7 +371,7 @@ function applyVendorHint(name) {
 }
 function refreshHints() {
   var f = S.form, g = remainFor(f), rh = $('#remHint'), ah = $('#afterHint');
-  var ch = $('#cardHint'); if (ch) ch.innerHTML = !f.card ? '카드를 선택하세요.' : (f.card === S.auth.name ? '💳 내 명의 카드' : '💳 <b>' + esc(f.card) + '</b> 님 명의 카드를 빌려 사용 (예산은 선택한 항목에서 차감)');
+  var ch = $('#cardHint'); if (ch) ch.innerHTML = !f.card ? '카드를 선택하세요.' : (f.card === S.auth.name ? '💳 내 명의 카드' : '💳 <b>' + esc(f.card) + '</b> 님 명의 카드');
   if (g) { rh.innerHTML = '남은 금액 <b>' + won(g.remain) + '원</b> <span style="color:var(--sub)">(' + ymLabel(S.ym) + ' 기준 · 사용 ' + won(g.used) + ' / 한도+이월 ' + won(g.limit + g.carry) + ')</span>'; rh.className = 'hint' + (g.remain < 0 ? ' bad' : ''); } else rh.textContent = '';
   var left = g ? g.remain - (Number(f.amount) || 0) : null;
   if (g && f.amount) { ah.innerHTML = '저장하면 남는 금액 <b>' + won(left) + '원</b>' + (left < 0 ? ' — 한도를 넘습니다' : ''); ah.className = 'hint' + (left < 0 ? ' bad' : ''); } else ah.textContent = '';
@@ -666,7 +665,7 @@ function bindOpen(root, from) {
 function canEditItem(it) {
   if (it.status === '전송중' || it.status === '실패' || it.status === '확인필요') return false;
   if (S.d.monthStatus !== '진행' || it.ym !== S.ym) return false;
-  return S.d.user.admin || it.status === '작성';
+  return it.status !== '확정' || S.d.user.admin;
 }
 function dRow(k, v) { return '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>'; }
 function viewDetail() {
@@ -684,14 +683,14 @@ function viewDetail() {
     dRow('사용처', esc(it.vendor)) + dRow('구분', it.kind === '기타' ? '기타 <span class="tag 기타">분류 대기</span>' : esc(it.kind + ' · ' + it.item)) +
     (it.kind === '기타' ? '<div class="hint" style="margin:-2px 0 6px">관리자가 확인해서 회의비/운영비로 분류합니다.</div>' : '') +
     dRow('사용일시', when) + dRow('업종', esc(it.biz || '-')) + dRow('사용목적', esc(it.purpose || '-')) + dRow('참석자', esc(it.att || '-')) + dRow('비고', esc(it.note || '-')) +
-    (cardsOf().length || it.card ? dRow('사용 카드', it.card ? '💳 ' + esc(it.card) + (it.card !== it.by ? ' <span style="color:var(--sub);font-weight:600">(빌려 사용)</span>' : '') : '-') : '') +
+    (cardsOf().length || it.card ? dRow('사용 카드', it.card ? '💳 ' + esc(it.card) + '' : '-') : '') +
     (g ? dRow('이 항목 남은 금액', '<span class="' + (g.remain < 0 ? 'neg' : 'c-black') + '">' + won(g.remain) + '원</span>') : '') +
     dRow('입력자', esc(it.by || '-') + (it.created ? ' · ' + esc(it.created.slice(5, 16).replace('-', '/')) : '')) + '</div>';
   var can = canEditItem(it), show = can || sending, dd = sending ? ' disabled' : '';
   h += '<button class="btn okbig" id="dOk">확인</button>';
   if (show) h += '<div class="btns"><button class="btn sec" id="dEdit"' + dd + '>✏️ 수정하기</button><button class="btn red" id="dDel"' + dd + '>🗑 삭제</button></div>';
   if (show && it.kind === '기타' && d.user.admin) h += '<div class="btns" style="margin-top:10px"><button class="btn sec" id="dClass" style="color:#c2410c"' + dd + '>🏷 회의비/운영비로 분류하기</button></div>';
-  if (!show && it.status !== '실패' && it.status !== '확인필요') h += '<div class="hint" style="text-align:center;margin:18px 0 4px">마감·확정된 내역은 수정할 수 없습니다. ([마감] 탭에서 마감 취소)</div>';
+  if (!show && it.status !== '실패' && it.status !== '확인필요') h += '<div class="hint" style="text-align:center;margin:18px 0 4px">관리자가 확정한 내역은 수정할 수 없습니다.</div>';
   h += '<button class="btn link" id="dList">' + (S.detail.from === 'admin' ? '← 관리로 돌아가기' : '🧾 내 내역 보기') + '</button>';
   $('#main').innerHTML = h; bindPend();
   var b;
@@ -713,7 +712,7 @@ function viewList() {
   var h = pendCards() + '<div class="card"><div class="seg" id="flt">' + ['전체', '운영비', '회의비', '기타'].map(function (k) { return '<button data-k="' + k + '" class="' + (S.filter === k ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div>' +
     '<div class="kv" style="margin-top:10px"><span>' + esc(ymLabel(S.ym)) + ' 내가 입력한 내역</span><b>' + list.length + '건 · ' + won(total) + '원</b></div></div>';
   h += '<div class="card">' + (list.length ? list.map(function (e) { return itemHtml(e); }).join('') : '<div class="empty">입력한 내역이 없습니다.</div>') + '</div>';
-  h += '<div class="hint" style="text-align:center">내역을 누르면 자세히 보고 수정할 수 있습니다. (마감 전까지)</div>';
+  h += '<div class="hint" style="text-align:center">내역을 누르면 자세히 보고 수정할 수 있습니다.</div>';
   $('#main').innerHTML = h;
   Array.prototype.forEach.call($('#flt').children, function (b) { b.onclick = function () { S.filter = b.dataset.k; viewList(); }; });
   bindOpen('#main', 'list');
@@ -743,12 +742,12 @@ function viewClose() {
   var d = S.d, st = d.closure.status, open = d.monthStatus === '진행', h = '';
   h += '<div class="card"><h3>' + esc(ymLabel(S.ym)) + ' 마감</h3><div class="kv"><span>내가 입력한 내역</span><b>' + d.myCount + '건</b></div><div class="kv"><span>합계(지출)</span><b class="c-red">' + won(d.myAmount) + '원</b></div><div class="kv"><span>내 상태</span><b><span class="tag ' + esc(st) + '" style="margin:0">' + esc(st) + '</span></b></div><div class="kv"><span>이번 달 장부</span><b>' + esc(d.monthStatus || '미생성') + '</b></div></div>';
   if (!open) h += '<div class="banner">이 달은 관리자가 <b>확정</b>했습니다. 더 이상 수정할 수 없습니다.</div>';
-  else if (st === '마감') h += '<div class="banner info">마감을 눌렀습니다. 관리자가 확인하고 월을 확정합니다.<br>수정할 내용이 있으면 마감을 취소하세요.</div><button class="btn red" id="reopen">마감 취소</button>';
-  else h += '<div class="banner info">이번 달 입력을 모두 마쳤으면 아래 버튼을 눌러 <b>마감</b>하세요.<br>마감하면 수정할 수 없고, 관리자에게 확인 요청이 전달됩니다.</div><button class="btn green" id="doClose"' + (d.myCount ? '' : ' disabled') + '>✅ 이번 달 마감하기</button>';
+  else if (st === '마감') h += '<div class="banner info">✅ 마감 표시를 했습니다. 관리자가 확인하고 월을 확정합니다.<br>마감은 확인용 표시라서, <b>마감 후에도 입력·수정·삭제</b>를 할 수 있습니다.</div><button class="btn red" id="reopen">마감 취소</button>';
+  else h += '<div class="banner info">이번 달 입력을 모두 마쳤으면 아래 버튼을 눌러 <b>마감</b>해 주세요.<br>마감은 "입력을 끝냈다"고 관리자에게 알리는 확인용 표시입니다. <b>마감 후에도 수정·삭제·추가</b>할 수 있습니다.</div><button class="btn green" id="doClose"' + (d.myCount ? '' : ' disabled') + '>✅ 이번 달 마감하기</button>';
   $('#main').innerHTML = h;
   var c = $('#doClose'); if (c) c.onclick = function () {
     if (S.pending.length) return toast('아직 저장되지 않은 내역이 있습니다. [입력] 탭에서 확인하세요.', true);
-    confirmBox('마감할까요?', [ymLabel(S.ym) + ' 입력 ' + d.myCount + '건 / ' + won(d.myAmount) + '원', '마감 후에는 수정·삭제할 수 없습니다. (취소는 가능)'], '마감하기').then(function (ok) {
+    confirmBox('마감할까요?', [ymLabel(S.ym) + ' 입력 ' + d.myCount + '건 / ' + won(d.myAmount) + '원', '마감은 확인용 표시입니다. 마감 후에도 수정·삭제할 수 있습니다.'], '마감하기').then(function (ok) {
       if (ok) call('closeMonth', { ym: S.ym }).then(function (r) { applyData(r); toast('마감했습니다 ✓'); render(); }).catch(function (e) { toast(e.message, true); });
     });
   };
