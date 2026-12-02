@@ -81,6 +81,11 @@ nav button.on{color:var(--navy)}
 .btn.link{background:none;color:var(--sub);font-size:14px;font-weight:600;padding:10px;text-decoration:underline}
 .back{flex:none;background:rgba(255,255,255,.14);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;padding:0}
 .back:disabled{opacity:.3}
+.pad{position:relative;height:220px;border:2.5px dashed #94a3b8;border-radius:14px;background:#fcfdff;overflow:hidden;touch-action:none}
+.pad canvas{position:absolute;inset:0;touch-action:none}.pad .ph2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#b6c0cf;font-size:20px;font-weight:700;pointer-events:none}
+.pad .ln{position:absolute;left:18px;right:18px;bottom:44px;border-top:1.5px solid #cbd5e1;pointer-events:none}
+.two{display:flex;gap:10px;margin-top:12px}.two .btn{margin:0}.two .btn:first-child{flex:1;font-size:16px}.two .btn:last-child{flex:2.2;font-size:22px;padding:16px}
+.who.via{background:#f97316}#viaBar{background:#fff7ed;color:#c2410c;font-size:12.5px;font-weight:700;padding:7px 14px;border-bottom:1px solid #fed7aa;line-height:1.4}
 #saveFx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:70}
 #saveFx .box{background:rgba(31,56,100,.93);color:#fff;border-radius:24px;min-width:150px;padding:24px 30px;display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:800;font-size:17px;box-shadow:0 12px 34px rgba(0,0,0,.28);animation:fxIn .2s ease-out;transition:opacity .28s,transform .28s}
 #saveFx.out .box{opacity:0;transform:scale(.92)}
@@ -129,6 +134,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background
     <div class="mnav"><button id="mPrev">‹</button><span id="mLabel"></span><button id="mNext">›</button></div>
     <button class="who" id="whoBtn"></button>
   </header>
+  <div id="viaBar" class="hide"></div>
   <main id="main"></main>
   <div class="savebar hide" id="savebar"><div class="in"><button class="btn" id="saveBtn">등록하기</button></div></div>
   <nav id="nav"></nav>
@@ -142,7 +148,9 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background
 /* GitHub 에 올리기 전에, 아래 따옴표 안에 Apps Script 서버 주소(…/exec)를 한 번 넣어 두세요. 넣어 두면 앱 화면에는 주소 입력칸이 나오지 않습니다. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxDCxawyV7qsWyTIl4oKm8W9a7AjBd3kYhh-RXFz48SbmzjjAcW4S93GJBBFbcwmMgI/exec';
 var $ = function (s) { return document.querySelector(s); };
-var S = { auth: null, d: null, ym: null, tab: 'entry', admin: null, form: null, filter: '전체', editing: null, busy: 0, pending: [], sending: false, detail: null, others: [] };
+var S = { as: '', users: [], memo: null, memoFilter: '전체', listAll: false, adminStale: false, sigStrokes: null, auth: null, d: null, ym: null, tab: 'entry', admin: null, form: null, filter: '전체', editing: null, busy: 0, pending: [], sending: false, detail: null, others: [] };
+/* 지금 앱을 쓰는 사람 이름 (관리자가 다른 사람 이름으로 전환했으면 그 사람) */
+function me() { return S.as || (S.auth && S.auth.name) || ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function won(n) { n = Math.round(Number(n) || 0); return (n < 0 ? '-' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -150,6 +158,7 @@ function toast(msg, err) { var t = $('#toast'); t.textContent = msg; t.className
 function busy(on) { S.busy += on ? 1 : -1; $('#busy').classList.toggle('hide', S.busy <= 0); }
 function api(fn, params, quiet) {
   var req = { fn: fn, auth: S.auth, params: params || {} };
+  if (S.as) req.as = S.as;
   if (!quiet) busy(true);
   return new Promise(function (resolve, reject) {
     var done = function (txt) { if (!quiet) busy(false); try { var o = typeof txt === 'string' ? JSON.parse(txt) : txt; if (KICK_AFTER[fn] && o && o.ok !== false) scheduleKick(); resolve(o); } catch (e) { reject(new Error('응답을 읽지 못했습니다.')); } };
@@ -189,8 +198,10 @@ function showLogin(msg) {
 }
 function doLogin(name, pin, auto) {
   if (!API_URL) { var u = $('#apiUrl').value.trim(); if (u) ls('gapja_api', u); }
-  S.auth = { name: name, pin: pin };
+  S.auth = { name: name, pin: pin }; S.as = ls('gapja_as') || '';
   return call('bootstrap', {}).then(function (r) {
+    if (S.as && !r.via) { S.as = ''; ls('gapja_as', null); }
+    if (r.users) S.users = r.users;
     ls('gapja_name', name); if (auto !== false) ls('gapja_pin', pin);
     S.d = r; S.ym = r.ym; S.tab = 'entry'; S.form = null; S.editing = null; S.detail = null;
     if (!S.pending.length) loadPending();
@@ -203,10 +214,10 @@ $('#lgBtn').onclick = function () {
   doLogin(n, p).catch(function (e) { toast(e.message, true); });
 };
 $('#lgPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#lgBtn').click(); });
-function logout() { ls('gapja_pin', null); S.hist = []; S.detail = null; S.others = []; S.pending = []; S.sending = false; S.auth = null; S.d = null; $('#lgPin').value = ''; closeModal(); showLogin(); }
+function logout() { ls('gapja_pin', null); ls('gapja_as', null); S.as = ''; S.memo = null; S.listAll = false; S.hist = []; S.detail = null; S.others = []; S.pending = []; S.sending = false; S.auth = null; S.d = null; $('#lgPin').value = ''; closeModal(); showLogin(); }
 
 /* ===== 데이터 갱신 ===== */
-function applyData(r) { S.d = r; S.ym = r.ym; }
+function applyData(r) { S.d = r; S.ym = r.ym; if (r.users) S.users = r.users; }
 function reload(ym) {
   return call('bootstrap', { ym: ym || S.ym }).then(function (r) { applyData(r); if (S.tab === 'admin') return loadAdmin(); }).then(render);
 }
@@ -218,13 +229,33 @@ function stepMonth(dir) {
   if (i >= 0 && i < ms.length) setMonth(ms[i]);
 }
 $('#whoBtn').onclick = function () {
-  modal('<h3>' + esc(S.auth.name) + ' 님</h3><div class="hint" style="margin:-6px 0 12px">' + (S.d.user.admin ? '관리자' : '입력자') + '</div>' +
-    '<button class="btn sec" id="mPin">🔑 PIN 변경</button>' +
-        '<button class="btn red" id="mOut">로그아웃</button><button class="btn sec" id="mClose">닫기</button>', function (m) {
-      m.querySelector('#mClose').onclick = closeModal; m.querySelector('#mOut').onclick = logout;
-      m.querySelector('#mPin').onclick = changePin;
-    });
+  var isAdm = !!(S.users && S.users.length) && (S.d.user.admin || S.as);
+  var h = '<h3>' + esc(me()) + ' 님' + (S.as ? ' <small style="color:#c2410c">(관리자 ' + esc(S.auth.name) + ' 대행 중)</small>' : '') + '</h3><div class="hint" style="margin:-6px 0 12px">' + (S.as ? '다른 사람 이름으로 입력·서명할 수 있습니다' : (S.d.user.admin ? '관리자' : '입력자')) + '</div>';
+  if (isAdm) {
+    h += '<label class="f">다른 사람 이름으로 바로 전환 (비밀번호 없이)</label><div class="chips" id="swList">' + S.users.map(function (u) {
+      var on = u.name === me();
+      return '<button class="chip' + (on ? ' on' : '') + '" data-v="' + esc(u.name) + '">' + esc(u.name) + '</button>';
+    }).join('') + '</div><div style="height:14px"></div>';
+  }
+  h += (S.as ? '' : '<button class="btn sec" id="mPin">🔑 PIN 변경</button>') + '<button class="btn red" id="mOut">로그아웃</button><button class="btn sec" id="mClose">닫기</button>';
+  modal(h, function (m) {
+    m.querySelector('#mClose').onclick = closeModal; m.querySelector('#mOut').onclick = logout;
+    var pb = m.querySelector('#mPin'); if (pb) pb.onclick = changePin;
+    var sw = m.querySelector('#swList'); if (sw) sw.onclick = function (e) { var b = e.target.closest('button'); if (b) switchUser(b.dataset.v); };
+  });
 };
+/* 관리자: 이름만 눌러 다른 사람 명의로 전환 (서버가 관리자 확인 후 처리) */
+function switchUser(name) {
+  if (S.pending.length || S.sending) return toast('저장 중인 내역이 있습니다. 잠시 뒤에 전환하세요.', true);
+  var next = name === S.auth.name ? '' : name;
+  if (next === S.as) return closeModal();
+  var prev = S.as; S.as = next; ls('gapja_as', next || null);
+  call('bootstrap', {}).then(function (r) {
+    applyData(r); S.tab = 'entry'; S.form = null; S.editing = null; S.detail = null; S.admin = null; S.others = []; S.memo = null; S.listAll = false; S.hist = [];
+    closeModal(); loadPending(); render(); window.scrollTo(0, 0);
+    toast(next ? next + ' 님 이름으로 전환했습니다' : '내 계정으로 돌아왔습니다');
+  }).catch(function (e) { S.as = prev; ls('gapja_as', prev || null); toast(e.message, true); });
+}
 function changePin() {
   modal('<h3>PIN 변경</h3><label class="f">새 PIN (숫자 4~6자리)</label><input id="np" type="password" inputmode="numeric" maxlength="6"><div style="height:14px"></div><button class="btn" id="npOk">변경하기</button><button class="btn sec" id="npNo">취소</button>', function (m) {
     m.querySelector('#npNo').onclick = closeModal;
@@ -241,14 +272,16 @@ function render() {
   $('#mLabel').textContent = ymLabel(S.ym);
   var ms = d.months.map(function (m) { return m.ym; }), i = ms.indexOf(S.ym);
   $('#mPrev').disabled = i <= 0; $('#mNext').disabled = i < 0 || i >= ms.length - 1;
-  $('#whoBtn').textContent = '👤 ' + S.auth.name;
+  $('#whoBtn').textContent = '👤 ' + me() + (S.as ? ' (대행)' : '');
+  $('#whoBtn').classList.toggle('via', !!S.as);
+  var vb = $('#viaBar'); if (vb) { vb.classList.toggle('hide', !S.as); vb.textContent = S.as ? '🔁 관리자 ' + S.auth.name + ' 님이 ' + S.as + ' 님 이름으로 사용 중입니다 (오른쪽 위 이름을 누르면 전환)' : ''; }
   var tabs = [['entry', '✏️', '입력'], ['list', '🧾', '내역'], ['bal', '💰', '잔액'], ['close', '✅', '마감']];
-  if (d.user.admin) tabs.push(['admin', '⚙️', '관리']);
+  if (d.user.admin) { tabs.push(['memo', '📝', '참고메모']); tabs.push(['admin', '⚙️', '관리']); }
   $('#nav').innerHTML = tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span class="ic">' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
   Array.prototype.forEach.call($('#nav').children, function (b) { b.onclick = function () { S.tab = b.dataset.t; if (S.tab === 'entry') S.detail = null; if (S.tab === 'admin') { loadAdmin().then(render).catch(function (e) { toast(e.message, true); }); } else render(); window.scrollTo(0, 0); }; });
   $('#savebar').classList.toggle('hide', S.tab !== 'entry' || !canEnter() || !!S.detail);
   pushHist(); updateBack();
-  ({ entry: viewEntry, list: viewList, bal: viewBal, close: viewClose, admin: viewAdmin })[S.tab]();
+  ({ entry: viewEntry, list: viewList, bal: viewBal, close: viewClose, memo: viewMemo, admin: viewAdmin })[S.tab]();
 }
 function canEnter() { return S.d.monthStatus === '진행' || S.editing; }
 
@@ -275,7 +308,7 @@ function defaultDate() {
 function newForm() {
   var d = S.d, k = ls('gapja_kind') || '운영비', it; if (k === '기타') k = '운영비'; it = ls('gapja_item_' + k);
   var so = seoulNow(), hh = so.hour + ':' + so.minute, sa = null;
-  try { sa = JSON.parse(ls('gapja_att_' + S.auth.name) || 'null'); } catch (e) { sa = null; }
+  try { sa = JSON.parse(ls('gapja_att_' + me()) || 'null'); } catch (e) { sa = null; }
   var f = { id: '', kind: k, item: '', date: defaultDate(), start: hh, end: '', amount: '', vendor: '', biz: d.cfg.biz.indexOf('음식점') >= 0 ? '음식점' : '', purpose: d.cfg.purpose.indexOf('면담식사') >= 0 ? '면담식사' : '', attName: sa && sa.n ? String(sa.n) : '', attN: sa && sa.c ? Number(sa.c) || 1 : 1, note: '', showEnd: false, card: defaultCard(), cardOptional: false };
   var list = itemsFor(f.kind);
   f.item = list.some(function (x) { return x.item === it; }) ? it : (f.kind === '운영비' ? (list.filter(function (x) { return x.item === d.user.opItem; })[0] || list[0] || {}).item : (list[0] || {}).item) || '';
@@ -283,7 +316,7 @@ function newForm() {
 }
 function itemsFor(kind) { return kind === '회의비' ? S.d.items.meet : kind === '운영비' ? S.d.items.ops : []; }
 function cardsOf() { return (S.d && S.d.cfg.cards) || []; }
-function defaultCard() { var c = cardsOf(), sv = ls('gapja_card_' + (S.auth ? S.auth.name : '')); return c.indexOf(sv) >= 0 ? sv : (c.indexOf(S.auth.name) >= 0 ? S.auth.name : ''); }
+function defaultCard() { var c = cardsOf(), sv = ls('gapja_card_' + (S.auth ? me() : '')); return c.indexOf(sv) >= 0 ? sv : (c.indexOf(me()) >= 0 ? me() : ''); }
 function kindLabel(e) { return e.kind === '기타' ? '기타(분류 대기)' : e.kind + '/' + e.item; }
 function attText(f) {
   var n = f.attName.trim();
@@ -335,7 +368,7 @@ function bindEntry() {
     b.onclick = function () { f.kind = b.dataset.k; if (f.kind !== '기타') ls('gapja_kind', f.kind); var l = itemsFor(f.kind), sv = ls('gapja_item_' + f.kind); f.item = (l.filter(function (x) { return x.item === sv; })[0] || (f.kind === '운영비' ? l.filter(function (x) { return x.item === S.d.user.opItem; })[0] : null) || l[0] || {}).item || ''; viewEntry(); };
   });
   if ($('#fItem')) $('#fItem').onchange = function () { f.item = this.value; ls('gapja_item_' + f.kind, f.item); refreshHints(); };
-  if ($('#cardChips')) $('#cardChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; f.card = b.dataset.v; ls('gapja_card_' + S.auth.name, f.card); $('#cardChips').innerHTML = chipHtml(cardsOf(), f.card); refreshHints(); };
+  if ($('#cardChips')) $('#cardChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; f.card = b.dataset.v; ls('gapja_card_' + me(), f.card); $('#cardChips').innerHTML = chipHtml(cardsOf(), f.card); refreshHints(); };
   var amt = $('#fAmt');
   amt.oninput = function () { var v = this.value.replace(/[^\d]/g, ''); f.amount = v ? Number(v) : ''; this.value = v ? won(v) : ''; refreshHints(); };
   Array.prototype.forEach.call(document.querySelectorAll('.quick button'), function (b) {
@@ -371,7 +404,7 @@ function applyVendorHint(name) {
 }
 function refreshHints() {
   var f = S.form, g = remainFor(f), rh = $('#remHint'), ah = $('#afterHint');
-  var ch = $('#cardHint'); if (ch) ch.innerHTML = !f.card ? '카드를 선택하세요.' : (f.card === S.auth.name ? '💳 내 명의 카드' : '💳 <b>' + esc(f.card) + '</b> 님 명의 카드');
+  var ch = $('#cardHint'); if (ch) ch.innerHTML = !f.card ? '카드를 선택하세요.' : (f.card === me() ? '💳 내 명의 카드' : '💳 <b>' + esc(f.card) + '</b> 님 명의 카드');
   if (g) { rh.innerHTML = '남은 금액 <b>' + won(g.remain) + '원</b> <span style="color:var(--sub)">(' + ymLabel(S.ym) + ' 기준 · 사용 ' + won(g.used) + ' / 한도+이월 ' + won(g.limit + g.carry) + ')</span>'; rh.className = 'hint' + (g.remain < 0 ? ' bad' : ''); } else rh.textContent = '';
   var left = g ? g.remain - (Number(f.amount) || 0) : null;
   if (g && f.amount) { ah.innerHTML = '저장하면 남는 금액 <b>' + won(left) + '원</b>' + (left < 0 ? ' — 한도를 넘습니다' : ''); ah.className = 'hint' + (left < 0 ? ' bad' : ''); } else ah.textContent = '';
@@ -396,7 +429,7 @@ function validate(e) {
 function wdC(date) { return '일월화수목금토'[new Date(date + 'T00:00:00').getDay()]; }
 function nowC() { var o = seoulNow(); return o.year + '-' + o.month + '-' + o.day + ' ' + o.hour + ':' + o.minute + ':' + o.second; }
 function cmpC(a, b) { var x = a.date + ' ' + (a.start || ''), y = b.date + ' ' + (b.start || ''); return x < y ? -1 : x > y ? 1 : ((a.created || '') < (b.created || '') ? -1 : 1); }
-function pendKey() { return 'gapja_pending_' + (S.auth ? S.auth.name : ''); }
+function pendKey() { return 'gapja_pending_' + (S.auth ? me() : ''); }
 function persistPending() {
   var l = S.pending.map(function (p) { return { entry: p.entry, force: p.force }; });
   try { if (l.length) localStorage.setItem(pendKey(), JSON.stringify(l)); else localStorage.removeItem(pendKey()); } catch (e) { }
@@ -418,7 +451,7 @@ function viewMine() {
   S.pending.forEach(function (p) {
     if (p.state !== 'sending') return;
     var e = p.entry, ym = e.date.slice(0, 7); if (ym !== S.ym) return;
-    var it = { id: e.id || p.key, ym: ym, kind: e.kind, item: e.item, date: e.date, wd: wdC(e.date), start: e.start, end: e.end, amount: Number(e.amount), vendor: e.vendor, biz: e.biz, purpose: e.purpose, att: e.att, note: e.note, card: e.card || '', by: S.auth.name, status: '전송중', created: nowC(), updated: '' };
+    var it = { id: e.id || p.key, ym: ym, kind: e.kind, item: e.item, date: e.date, wd: wdC(e.date), start: e.start, end: e.end, amount: Number(e.amount), vendor: e.vendor, biz: e.biz, purpose: e.purpose, att: e.att, note: e.note, card: e.card || '', by: me(), status: '전송중', created: nowC(), updated: '' };
     var i = e.id ? out.findIndex(function (x) { return x.id === e.id; }) : -1;
     if (i >= 0) { it.created = out[i].created; out[i] = it; } else out.push(it);
   });
@@ -463,7 +496,7 @@ $('#saveBtn').onclick = function () {
 function queueSave(e, forced) {
   var wasEdit = !!e.id, p = { key: 'p' + Math.random().toString(36).slice(2), entry: e, force: forced, state: 'sending', msg: '', warnings: [] };
   S.pending.push(p); persistPending();
-  try { ls('gapja_att_' + S.auth.name, JSON.stringify({ n: S.form.attName.trim(), c: S.form.attN })); } catch (x) { /* 무시 */ }
+  try { ls('gapja_att_' + me(), JSON.stringify({ n: S.form.attName.trim(), c: S.form.attN })); } catch (x) { /* 무시 */ }
   var keep = { kind: S.form.kind, item: S.form.item, date: S.form.date, card: S.form.card };
   S.form = newForm(); S.form.kind = keep.kind; S.form.item = keep.item; S.form.date = keep.date; S.form.card = keep.card; S.editing = null;
   var em = e.date.slice(0, 7);
@@ -491,6 +524,7 @@ function pump() {
   });
 }
 function onSaved(p, r) {
+  S.adminStale = true;
   S.pending = S.pending.filter(function (x) { return x !== p; });
   remapHist(p.key, r.entry.id);
   if (S.detail && (S.detail.id === p.key || S.detail.id === r.entry.id)) { S.detail.id = r.entry.id; S.detail.cache = r.entry; }
@@ -498,7 +532,7 @@ function onSaved(p, r) {
   if (r.needReload) { reload(S.ym).catch(function () { }); return; }
   if (r.ym !== S.ym) return;
   S.d.mine = S.d.mine.filter(function (x) { return x.id !== r.entry.id; });
-  if (r.entry.by === S.auth.name || (r.entry.kind === '운영비' && r.entry.item === S.d.user.opItem)) S.d.mine.push(r.entry);
+  if (r.entry.by === me() || (r.entry.kind === '운영비' && r.entry.item === S.d.user.opItem)) S.d.mine.push(r.entry);
   S.d.mine.sort(cmpC);
   S.d.myCount = S.d.mine.length; S.d.myAmount = S.d.mine.reduce(function (s, x) { return s + x.amount; }, 0);
   (r.groups || []).forEach(function (g) {
@@ -639,7 +673,7 @@ function updateBack() {
 }
 
 /* ===== 저장 직후 서버에 "뒤처리 해 주세요" 신호 (알림·시트 갱신) — 기다리지 않음 ===== */
-var KICK_AFTER = { saveEntry: 1, deleteEntry: 1, closeMonth: 1, reopenMine: 1, adminClassify: 1, adminReopen: 1, adminConfirm: 1, adminUnconfirm: 1, adminSaveLimit: 1, adminCreateMonth: 1 };
+var KICK_AFTER = { saveMemo: 1, deleteMemo: 1, saveEntry: 1, deleteEntry: 1, closeMonth: 1, reopenMine: 1, adminClassify: 1, adminReopen: 1, adminConfirm: 1, adminUnconfirm: 1, adminSaveLimit: 1, adminCreateMonth: 1 };
 function scheduleKick() {
   clearTimeout(scheduleKick._t);
   scheduleKick._t = setTimeout(function () { if (S.auth && !S.sending) api('kick', {}, true).catch(function () { }); }, 1500);
@@ -649,7 +683,7 @@ function scheduleKick() {
 /* ===== 상세 화면 (등록하기 직후 / 내역을 눌렀을 때) ===== */
 function pendItem(p) {
   var e = p.entry;
-  return { id: e.id || p.key, ym: e.date.slice(0, 7), kind: e.kind, item: e.item, date: e.date, wd: wdC(e.date), start: e.start, end: e.end, amount: Number(e.amount), vendor: e.vendor, biz: e.biz, purpose: e.purpose, att: e.att, note: e.note, card: e.card || '', by: S.auth.name, status: p.state === 'sending' ? '전송중' : p.state === 'ask' ? '확인필요' : '실패', msg: p.msg, created: nowC(), updated: '' };
+  return { id: e.id || p.key, ym: e.date.slice(0, 7), kind: e.kind, item: e.item, date: e.date, wd: wdC(e.date), start: e.start, end: e.end, amount: Number(e.amount), vendor: e.vendor, biz: e.biz, purpose: e.purpose, att: e.att, note: e.note, card: e.card || '', by: me(), status: p.state === 'sending' ? '전송중' : p.state === 'ask' ? '확인필요' : '실패', msg: p.msg, created: nowC(), updated: '' };
 }
 function entryView(id) {
   var p = S.pending.filter(function (x) { return (x.entry.id || x.key) === id; })[0];
@@ -707,14 +741,25 @@ function itemHtml(e, admin) {
     '</div><div class="a"><b>' + won(e.amount) + '</b></div></div>';
 }
 function viewList() {
-  var d = S.d, list = viewMine().filter(function (e) { return S.filter === '전체' || e.kind === S.filter; }).slice().reverse();
+  var d = S.d, isAdm = !!d.user.admin, all = isAdm && S.listAll, src;
+  if (all) {
+    if (!S.admin || S.admin.ym !== S.ym || S.adminStale) {
+      $('#main').innerHTML = '<div class="empty">전체 내역을 불러오는 중…</div>';
+      return loadAdmin().then(function () { S.adminStale = false; if (S.tab === 'list') viewList(); }).catch(function (e) { toast(e.message, true); S.listAll = false; if (S.tab === 'list') viewList(); });
+    }
+    src = S.admin.entries.slice().sort(cmpC);
+  } else src = viewMine();
+  var list = src.filter(function (e) { return S.filter === '전체' || e.kind === S.filter; }).slice().reverse();
   var total = list.reduce(function (s, e) { return s + e.amount; }, 0);
-  var h = pendCards() + '<div class="card"><div class="seg" id="flt">' + ['전체', '운영비', '회의비', '기타'].map(function (k) { return '<button data-k="' + k + '" class="' + (S.filter === k ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div>' +
-    '<div class="kv" style="margin-top:10px"><span>' + esc(ymLabel(S.ym)) + ' 내가 입력한 내역</span><b>' + list.length + '건 · ' + won(total) + '원</b></div></div>';
-  h += '<div class="card">' + (list.length ? list.map(function (e) { return itemHtml(e); }).join('') : '<div class="empty">입력한 내역이 없습니다.</div>') + '</div>';
+  var h = pendCards();
+  if (isAdm) h += '<div class="card" style="padding-bottom:10px"><div class="seg" id="vsw"><button data-a="0" class="' + (all ? '' : 'on') + '">내 것만</button><button data-a="1" class="' + (all ? 'on' : '') + '">전체 보기</button></div></div>';
+  h += '<div class="card"><div class="seg" id="flt">' + ['전체', '운영비', '회의비', '기타'].map(function (k) { return '<button data-k="' + k + '" class="' + (S.filter === k ? 'on' : '') + '">' + k + '</button>'; }).join('') + '</div>' +
+    '<div class="kv" style="margin-top:10px"><span>' + esc(ymLabel(S.ym)) + (all ? ' 전체 내역 (모든 입력자)' : ' 내가 입력한 내역') + '</span><b>' + list.length + '건 · ' + won(total) + '원</b></div></div>';
+  h += '<div class="card">' + (list.length ? list.map(function (e) { return itemHtml(e, all); }).join('') : '<div class="empty">' + (all ? '이 달 내역이 없습니다.' : '입력한 내역이 없습니다.') + '</div>') + '</div>';
   h += '<div class="hint" style="text-align:center">내역을 누르면 자세히 보고 수정할 수 있습니다.</div>';
   $('#main').innerHTML = h;
   Array.prototype.forEach.call($('#flt').children, function (b) { b.onclick = function () { S.filter = b.dataset.k; viewList(); }; });
+  var vs = $('#vsw'); if (vs) Array.prototype.forEach.call(vs.children, function (b) { b.onclick = function () { S.listAll = b.dataset.a === '1'; viewList(); }; });
   bindOpen('#main', 'list');
 }
 
@@ -738,20 +783,140 @@ function viewBal() {
 }
 
 /* ===== 마감 ===== */
-function viewClose() {
-  var d = S.d, st = d.closure.status, open = d.monthStatus === '진행', h = '';
-  h += '<div class="card"><h3>' + esc(ymLabel(S.ym)) + ' 마감</h3><div class="kv"><span>내가 입력한 내역</span><b>' + d.myCount + '건</b></div><div class="kv"><span>합계(지출)</span><b class="c-red">' + won(d.myAmount) + '원</b></div><div class="kv"><span>내 상태</span><b><span class="tag ' + esc(st) + '" style="margin:0">' + esc(st) + '</span></b></div><div class="kv"><span>이번 달 장부</span><b>' + esc(d.monthStatus || '미생성') + '</b></div></div>';
-  if (!open) h += '<div class="banner">이 달은 관리자가 <b>확정</b>했습니다. 더 이상 수정할 수 없습니다.</div>';
-  else if (st === '마감') h += '<div class="banner info">✅ 마감 표시를 했습니다. 관리자가 확인하고 월을 확정합니다.<br>마감은 확인용 표시라서, <b>마감 후에도 입력·수정·삭제</b>를 할 수 있습니다.</div><button class="btn red" id="reopen">마감 취소</button>';
-  else h += '<div class="banner info">이번 달 입력을 모두 마쳤으면 아래 버튼을 눌러 <b>마감</b>해 주세요.<br>마감은 "입력을 끝냈다"고 관리자에게 알리는 확인용 표시입니다. <b>마감 후에도 수정·삭제·추가</b>할 수 있습니다.</div><button class="btn green" id="doClose"' + (d.myCount ? '' : ' disabled') + '>✅ 이번 달 마감하기</button>';
+/* ===== 참고메모 (관리자 전용 · 예산에 반영되지 않는 기록) ===== */
+var MEMO_C = { '본부청구': ['#F4B183', '#FCE4D6'], '시상금': ['#B4A7D6', '#EDE7F6'], '야식결재': ['#A9D08E', '#E2EFDA'], '기타': ['#BFBFBF', '#EDEDED'] };
+function viewMemo() {
+  if (!S.d.user.admin) { S.tab = 'entry'; return render(); }
+  if (!S.memo) {
+    $('#main').innerHTML = '<div class="empty">참고메모를 불러오는 중…</div>';
+    return call('memoList').then(function (r) { S.memo = r; if (S.tab === 'memo') viewMemo(); }).catch(function (e) { toast(e.message, true); });
+  }
+  var m = S.memo, kinds = m.kinds, f = S.memoFilter, list = m.memos.filter(function (x) { return f === '전체' || x.kind === f; });
+  var tot = function (arr) { return arr.reduce(function (s, x) { return s + x.amount; }, 0); };
+  var h = '<div class="banner info">📝 <b>참고메모</b>는 카드로 결제했지만 <b>예산에 반영하지 않는</b> 기록입니다. (본부 청구, 시상금, 야식 결재 등) · 관리자만 보입니다.</div>';
+  h += '<button class="btn" id="mmAdd">➕ 참고메모 추가</button><div class="card" style="margin-top:12px"><div class="chips" id="mmFlt"><button class="chip' + (f === '전체' ? ' on' : '') + '" data-v="전체">전체 ' + m.memos.length + '건</button>' + kinds.map(function (k) {
+    var es = m.memos.filter(function (x) { return x.kind === k; });
+    return '<button class="chip' + (f === k ? ' on' : '') + '" data-v="' + esc(k) + '" style="' + (f === k ? '' : 'background:' + MEMO_C[k][1] + ';border-color:' + MEMO_C[k][0]) + '">' + esc(k) + ' ' + es.length + '건</button>';
+  }).join('') + '</div><div class="kv" style="margin-top:10px"><span>' + esc(f === '전체' ? '전체 합계' : f + ' 합계') + '</span><b>' + won(tot(list)) + '원</b></div></div>';
+  h += '<div class="card">' + (list.length ? list.map(function (x) {
+    var c = MEMO_C[x.kind] || MEMO_C['기타'];
+    return '<div class="item tap" data-mid="' + esc(x.id) + '" style="border-left:6px solid ' + c[0] + ';background:' + c[1] + ';border-radius:10px;margin-bottom:8px;padding-left:10px"><div class="d"><b>' + esc(md(x.date)) + '</b><span>' + esc(x.wd) + '</span></div><div class="m"><div class="v">' + esc(x.content) + '<span class="tag" style="background:' + c[0] + ';color:#222">' + esc(x.kind) + '</span></div><div class="s">' + esc([x.to, x.card ? '💳' + x.card : '', x.note].filter(String).join(' · ')) + '</div></div><div class="a"><b>' + won(x.amount) + '</b></div></div>';
+  }).join('') : '<div class="empty">참고메모가 없습니다.</div>') + '</div><div class="hint" style="text-align:center">누르면 수정·삭제할 수 있습니다.</div>';
   $('#main').innerHTML = h;
-  var c = $('#doClose'); if (c) c.onclick = function () {
-    if (S.pending.length) return toast('아직 저장되지 않은 내역이 있습니다. [입력] 탭에서 확인하세요.', true);
-    confirmBox('마감할까요?', [ymLabel(S.ym) + ' 입력 ' + d.myCount + '건 / ' + won(d.myAmount) + '원', '마감은 확인용 표시입니다. 마감 후에도 수정·삭제할 수 있습니다.'], '마감하기').then(function (ok) {
-      if (ok) call('closeMonth', { ym: S.ym }).then(function (r) { applyData(r); toast('마감했습니다 ✓'); render(); }).catch(function (e) { toast(e.message, true); });
+  $('#mmAdd').onclick = function () { memoModal(null); };
+  $('#mmFlt').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.memoFilter = b.dataset.v; viewMemo(); };
+  Array.prototype.forEach.call(document.querySelectorAll('#main [data-mid]'), function (el) { el.onclick = function () { memoModal(m.memos.filter(function (x) { return x.id === el.dataset.mid; })[0]); }; });
+}
+function memoModal(e) {
+  var m = S.memo, kind = e ? e.kind : (S.memoFilter !== '전체' ? S.memoFilter : m.kinds[0]), card = e ? e.card : '';
+  modal('<h3>📝 참고메모 ' + (e ? '수정' : '추가') + '</h3>' +
+    '<label class="f">날짜</label><input type="date" id="mmDate" value="' + esc(e ? e.date : seoulToday()) + '">' +
+    '<label class="f">구분</label><div class="chips" id="mmKind">' + chipHtml(m.kinds, kind) + '</div>' +
+    '<label class="f">내용 (사용처)</label><input type="text" id="mmContent" maxlength="80" value="' + esc(e ? e.content : '') + '" placeholder="예) 아라마크 야식">' +
+    '<label class="f">금액 (원)</label><input type="text" inputmode="numeric" id="mmAmt" value="' + (e ? e.amount : '') + '" placeholder="0">' +
+    '<label class="f">청구처·대상 (선택)</label><input type="text" id="mmTo" maxlength="40" value="' + esc(e ? e.to : '') + '" placeholder="예) 본부장, 김형진">' +
+    '<label class="f">사용 카드 (선택)</label><div class="chips" id="mmCard">' + chipHtml(m.cards, card) + '</div>' +
+    '<label class="f">비고 (선택)</label><input type="text" id="mmNote" maxlength="120" value="' + esc(e ? e.note : '') + '">' +
+    '<div style="height:12px"></div><button class="btn" id="mmOk">저장</button>' + (e ? '<button class="btn red" id="mmDel">삭제</button>' : '') + '<button class="btn sec" id="mmNo">취소</button>', function (mm) {
+      mm.querySelector('#mmKind').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; kind = b.dataset.v; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); };
+      mm.querySelector('#mmCard').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; card = (card === b.dataset.v) ? '' : b.dataset.v; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x.dataset.v === card); }); };
+      mm.querySelector('#mmAmt').oninput = function () { this.value = this.value.replace(/[^0-9]/g, ''); };
+      mm.querySelector('#mmNo').onclick = closeModal;
+      mm.querySelector('#mmOk').onclick = function () {
+        var memo = { id: e ? e.id : '', date: mm.querySelector('#mmDate').value, kind: kind, content: mm.querySelector('#mmContent').value.trim(), amount: mm.querySelector('#mmAmt').value, to: mm.querySelector('#mmTo').value.trim(), card: card, note: mm.querySelector('#mmNote').value.trim() };
+        if (!memo.date) return toast('날짜를 선택하세요.', true);
+        if (!memo.content) return toast('내용(사용처)을 입력하세요.', true);
+        if (!memo.amount) return toast('금액을 입력하세요.', true);
+        call('saveMemo', { memo: memo }).then(function (r) {
+          var i = m.memos.findIndex(function (x) { return x.id === r.memo.id; }); if (i >= 0) m.memos[i] = r.memo; else m.memos.push(r.memo);
+          m.memos.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.created < b.created ? 1 : -1); });
+          closeModal(); toast('저장했습니다 ✓'); viewMemo();
+        }).catch(function (er) { toast(er.message, true); });
+      };
+      var del = mm.querySelector('#mmDel'); if (del) del.onclick = function () {
+        confirmBox('삭제할까요?', [e.date + ' ' + e.content + ' ' + won(e.amount) + '원'], '삭제', true).then(function (ok) {
+          if (ok) call('deleteMemo', { id: e.id }).then(function () { m.memos = m.memos.filter(function (x) { return x.id !== e.id; }); toast('삭제했습니다.'); viewMemo(); }).catch(function (er) { toast(er.message, true); });
+        });
+      };
+    });
+}
+
+var SIGNER_ROLE = { '서성태': 'ER팀장', '조경남': '본관팀장', '권기현': 'A조팀장', '이석인': 'B조팀장', '김태영': 'C조팀장', '김형진': '암병원팀장', '한현식': '센터팀장', '백만호': '실장' };
+function viewClose() {
+  var d = S.d, st = d.closure.status, open = d.monthStatus === '진행', signed = !!d.closure.signed, h = '';
+  h += '<div class="card"><h3>' + esc(ymLabel(S.ym)) + ' 마감</h3><div class="kv"><span>내가 입력한 내역</span><b>' + d.myCount + '건</b></div><div class="kv"><span>합계(지출)</span><b class="c-red">' + won(d.myAmount) + '원</b></div><div class="kv"><span>내 상태</span><b><span class="tag ' + esc(st) + '" style="margin:0">' + esc(st) + '</span></b></div>' +
+    '<div class="kv"><span>내 서명</span><b>' + (signed ? '✍️ 완료' : '<span style="color:var(--sub);font-weight:600">아직 없음</span>') + '</b></div><div class="kv"><span>이번 달 장부</span><b>' + esc(d.monthStatus || '미생성') + '</b></div></div>';
+  if (!open) h += '<div class="banner">이 달은 관리자가 <b>확정</b>했습니다. 더 이상 수정할 수 없습니다.</div>';
+  else if (st === '마감' && signed) h += '<div class="banner info">✅ 서명하고 마감했습니다. 서명은 결재란에 들어갑니다.<br>마감은 확인용 표시라서, <b>마감 후에도 입력·수정·삭제</b>를 할 수 있습니다.</div><button class="btn red" id="reopen">마감 취소 (서명도 지워집니다)</button>';
+  else if (st === '마감') h += '<div class="banner">마감은 되어 있지만 <b>서명이 아직 없습니다.</b> 결재란에 들어갈 서명을 해 주세요.</div><button class="btn green" id="doSign">✍️ 서명하기</button><button class="btn red" id="reopen">마감 취소</button>';
+  else h += '<div class="banner info">이번 달 입력을 모두 마쳤으면 <b>서명하고 마감</b>해 주세요.<br>서명은 결재란에 자동으로 들어갑니다. 마감은 확인용 표시라서 <b>마감 후에도 수정·삭제·추가</b>할 수 있습니다.</div><button class="btn green" id="doClose"' + (d.myCount ? '' : ' disabled') + '>✍️ 서명하고 마감하기</button>';
+  $('#main').innerHTML = h;
+  var go = function () { if (S.pending.length) return toast('아직 저장되지 않은 내역이 있습니다. [입력] 탭에서 확인하세요.', true); openSign(); };
+  var c = $('#doClose'); if (c) c.onclick = go;
+  var sg = $('#doSign'); if (sg) sg.onclick = go;
+  var r = $('#reopen'); if (r) r.onclick = function () {
+    confirmBox('마감을 취소할까요?', ['마감을 취소하면 낸 서명도 함께 지워집니다.', '다시 마감할 때 서명을 새로 해야 합니다.'], '마감 취소', true).then(function (ok) {
+      if (ok) call('reopenMine', { ym: S.ym }).then(function (x) { applyData(x); S.sigStrokes = null; toast('마감을 취소했습니다.'); render(); }).catch(function (e) { toast(e.message, true); });
     });
   };
-  var r = $('#reopen'); if (r) r.onclick = function () { call('reopenMine', { ym: S.ym }).then(function (x) { applyData(x); toast('마감을 취소했습니다.'); render(); }).catch(function (e) { toast(e.message, true); }); };
+}
+/* ----- 서명 화면: 손가락으로 서명 → [확정] 으로 저장 (서명이 있어야 [확정]이 눌림) ----- */
+function openSign() {
+  var d = S.d, ym = S.ym, role = SIGNER_ROLE[me()] || '', strokes = S.sigStrokes || [], cur = null, len = 0, cv, ctx2, W = 0, H = 0, dpr = Math.max(1, window.devicePixelRatio || 1);
+  strokes.forEach(function (st) { for (var i = 1; i < st.length; i++) len += Math.hypot(st[i].x - st[i - 1].x, st[i].y - st[i - 1].y); });
+  modal('<h3>✍️ 서명 후 [확정]</h3><div class="hint" style="margin:-4px 0 10px"><b>' + esc(me()) + '</b> 님' + (role ? ' · 결재란 <b>' + esc(role) + '</b> 칸' : '') + ' · ' + esc(ymLabel(ym)) + ' · ' + d.myCount + '건 ' + won(d.myAmount) + '원</div>' +
+    '<div class="pad" id="sgBox"><canvas id="sgPad"></canvas><div class="ph2" id="sgHint">여기에 서명하세요</div><div class="ln"></div></div>' +
+    '<div class="two"><button class="btn sec" id="sgClr">↺ 다시 쓰기</button><button class="btn" id="sgOk" disabled>확정</button></div>' +
+    '<button class="btn link" id="sgNo">취소</button><div class="hint" style="margin-top:2px">손가락으로 칸 안에 서명하세요. 서명이 있어야 [확정]이 눌립니다.</div>', function (m) {
+      cv = m.querySelector('#sgPad'); var box = m.querySelector('#sgBox');
+      W = box.clientWidth; H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx2 = cv.getContext('2d'); ctx2.scale(dpr, dpr); ctx2.lineCap = 'round'; ctx2.lineJoin = 'round'; ctx2.strokeStyle = '#1d2a5a'; ctx2.lineWidth = 3.4;
+      var ok = m.querySelector('#sgOk'), hint = m.querySelector('#sgHint');
+      var sync = function () { var has = len > 40; ok.disabled = !has; hint.style.display = strokes.length ? 'none' : ''; };
+      var redraw = function () { ctx2.clearRect(0, 0, W, H); strokes.forEach(function (st) { ctx2.beginPath(); st.forEach(function (p, i) { if (i === 0) ctx2.moveTo(p.x, p.y); else ctx2.lineTo(p.x, p.y); }); if (st.length === 1) ctx2.lineTo(st[0].x + .1, st[0].y); ctx2.stroke(); }); };
+      var pos = function (e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      cv.addEventListener('pointerdown', function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ } cur = [pos(e)]; strokes.push(cur); redraw(); sync(); });
+      cv.addEventListener('pointermove', function (e) { if (!cur) return; e.preventDefault(); var p = pos(e), q = cur[cur.length - 1]; len += Math.hypot(p.x - q.x, p.y - q.y); cur.push(p); ctx2.beginPath(); ctx2.moveTo(q.x, q.y); ctx2.lineTo(p.x, p.y); ctx2.stroke(); sync(); });
+      var end = function () { cur = null; S.sigStrokes = strokes; sync(); };
+      cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', function () { if (cur) end(); });
+      m.querySelector('#sgClr').onclick = function () { strokes.length = 0; len = 0; S.sigStrokes = null; redraw(); sync(); };
+      m.querySelector('#sgNo').onclick = closeModal;
+      ok.onclick = function () {
+        var uri = normalizeSig(strokes);
+        if (!uri) return toast('서명이 너무 작습니다. 칸을 크게 써 주세요.', true);
+        closeModal(); closeWithSig(ym, uri);
+      };
+      redraw(); sync();
+    });
+}
+/* 서명 그림을 일정한 크기(260×160)의 투명 PNG 로 다듬기: 어디에 썼든 결재란 한가운데에 똑바로 들어가게 */
+function normalizeSig(strokes) {
+  var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, pad = 3.4;
+  strokes.forEach(function (st) { st.forEach(function (p) { if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; }); });
+  var w = maxX - minX, h = maxY - minY; if (!(w > 12 || h > 12)) return null;
+  var OW = 260, OH = 160, box = { w: 224, h: 124 }, k = Math.min(box.w / Math.max(w, 1), box.h / Math.max(h, 1), 4);
+  var c = document.createElement('canvas'); c.width = OW; c.height = OH; var g = c.getContext('2d');
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#1d2a5a'; g.lineWidth = Math.max(3.2, Math.min(7, 3.4 * k * 0.8 + 1.2));
+  var ox = (OW - w * k) / 2 - minX * k, oy = (OH - h * k) / 2 - minY * k;
+  strokes.forEach(function (st) { g.beginPath(); st.forEach(function (p, i) { var x = p.x * k + ox, y = p.y * k + oy; if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); }); if (st.length === 1) g.lineTo(st[0].x * k + ox + .1, st[0].y * k + oy); g.stroke(); });
+  return c.toDataURL('image/png');
+}
+/* [확정] → 화면은 바로 "저장됨" 으로, 서버 저장은 뒤에서 */
+function closeWithSig(ym, uri) {
+  var prev = S.d.closure, tk = {};
+  S.d.closure = { status: '마감', time: nowC(), signed: true };
+  if (S.tab === 'close') render();
+  startFx(tk);
+  call('closeMonth', { ym: ym, sig: uri }).then(function (r) {
+    S.sigStrokes = null;
+    if (S.d && S.ym === r.ym) { applyData(r); if (S.tab === 'close') render(); }
+    fxDone(tk);
+  }).catch(function (er) {
+    fxStop();
+    if (S.d && S.ym === ym) { S.d.closure = prev; if (S.tab === 'close') render(); }
+    toast('서명을 저장하지 못했습니다: ' + er.message, true);
+    setTimeout(function () { if (S.d && S.ym === ym && S.tab === 'close') openSign(); }, 400);
+  });
 }
 
 /* ===== 관리자 ===== */
