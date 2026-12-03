@@ -60,6 +60,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid 
 nav button{flex:1;border:0;background:none;padding:8px 0 7px;color:var(--sub);font-size:12px;font-weight:700}
 nav button .ic{display:block;font-size:22px;line-height:26px}
 nav button.on{color:var(--navy)}
+nav.n7 button{font-size:11px}nav.n7 button .ic{font-size:21px}
 .item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
 .item:last-child{border-bottom:0}
 .item .d{width:50px;text-align:center;flex:none}.item .d b{display:block;font-size:17px}.item .d span{font-size:12px;color:var(--sub)}
@@ -81,6 +82,20 @@ nav button.on{color:var(--navy)}
 .btn.link{background:none;color:var(--sub);font-size:14px;font-weight:600;padding:10px;text-decoration:underline}
 .back{flex:none;background:rgba(255,255,255,.14);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;padding:0}
 .back:disabled{opacity:.3}
+.ex{border:2px solid #f59e0b;background:#fffbeb}.ex h3{color:#b45309}
+.blk{padding:12px 0;border-bottom:1px solid var(--line)}.blk:last-child{border:0}
+.blk h4{margin:0;font-size:15px;color:var(--navy);display:flex;justify-content:space-between;align-items:baseline}.blk h4 small{font-size:12px;color:var(--sub);font-weight:600}
+.stl{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:8px}
+.stl div{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed var(--line);color:var(--sub)}.stl div b{font-weight:700}
+.sumbar{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--navy);color:#fff;border-radius:10px;padding:10px 12px;margin-top:6px}.sumbar b{font-size:19px}.sumbar small{opacity:.8;font-weight:500;font-size:11.5px}
+.lab{font-size:12px;color:var(--sub);font-weight:700;margin:2px 4px 6px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}.three div{background:#fff;border:1px solid #fde68a;border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:#92400e}.three b{display:block;font-size:16px;color:#111;margin-top:2px}.three b.neg{color:#dc2626}
+.tb2{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.tb2 th{background:#fef3c7;color:#92400e;padding:6px 3px;font-weight:800;border:1px solid #fcd34d}.tb2 td{padding:7px 4px;border:1px solid #fde68a;text-align:right;background:#fff}.tb2 td:first-child,.tb2 td:nth-child(2){text-align:left}.tb2 tr.t td{background:#fde68a;font-weight:800}.tb2 tr[data-n],.tb2 tr[data-fu]{cursor:pointer}.tb2 td.neg{color:#dc2626}
+.tagx,.tag.xtag{display:inline-block;background:#fde68a;color:#92400e;border-radius:6px;font-size:11px;font-weight:800;padding:1px 6px;margin-left:5px}
+.dot{position:absolute;top:-4px;right:2px;background:#f59e0b;color:#fff;font-size:10px;border-radius:8px;padding:1px 5px;font-weight:800}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px}.tg{width:52px;height:30px;border-radius:15px;background:#cbd5e1;position:relative;flex:none;cursor:pointer;transition:background .15s}.tg:after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .15s}.tg.on{background:#f59e0b}.tg.on:after{left:25px}
+.btn.amber{background:#d97706}
+.ov.ctr{align-items:center}.pop{background:#fff;width:calc(100% - 44px);max-width:340px;border-radius:20px;padding:26px 20px 18px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}.pop .em{font-size:46px}.pop h3{margin:6px 0 4px;color:#b45309;font-size:20px}.pop .am{font-size:34px;font-weight:900;color:#000;margin:8px 0}.pop p{margin:0 0 14px;color:var(--sub);font-size:14px}
 .pad{position:relative;height:220px;border:2.5px dashed #94a3b8;border-radius:14px;background:#fcfdff;overflow:hidden;touch-action:none}
 .pad canvas{position:absolute;inset:0;touch-action:none}.pad .ph2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#b6c0cf;font-size:20px;font-weight:700;pointer-events:none}
 .pad .ln{position:absolute;left:18px;right:18px;bottom:44px;border-top:1.5px solid #cbd5e1;pointer-events:none}
@@ -148,7 +163,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background
 /* GitHub 에 올리기 전에, 아래 따옴표 안에 Apps Script 서버 주소(…/exec)를 한 번 넣어 두세요. 넣어 두면 앱 화면에는 주소 입력칸이 나오지 않습니다. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxDCxawyV7qsWyTIl4oKm8W9a7AjBd3kYhh-RXFz48SbmzjjAcW4S93GJBBFbcwmMgI/exec';
 var $ = function (s) { return document.querySelector(s); };
-var S = { as: '', users: [], memo: null, memoFilter: '전체', listAll: false, adminStale: false, sigStrokes: null, auth: null, d: null, ym: null, tab: 'entry', admin: null, form: null, filter: '전체', editing: null, busy: 0, pending: [], sending: false, detail: null, others: [] };
+var S = { fundsLoaded: false, fund: null, extraAdm: null, funds: [], as: '', users: [], memo: null, memoFilter: '전체', listAll: false, adminStale: false, sigStrokes: null, auth: null, d: null, ym: null, tab: 'entry', admin: null, form: null, filter: '전체', editing: null, busy: 0, pending: [], sending: false, detail: null, others: [] };
 /* 지금 앱을 쓰는 사람 이름 (관리자가 다른 사람 이름으로 전환했으면 그 사람) */
 function me() { return S.as || (S.auth && S.auth.name) || ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -204,6 +219,7 @@ function doLogin(name, pin, auto) {
     if (r.users) S.users = r.users;
     ls('gapja_name', name); if (auto !== false) ls('gapja_pin', pin);
     S.d = r; S.ym = r.ym; S.tab = 'entry'; S.form = null; S.editing = null; S.detail = null;
+    S.fundsLoaded = false; preloadFunds();
     if (!S.pending.length) loadPending();
     $('#login').classList.add('hide'); $('#app').classList.remove('hide'); render();
   });
@@ -214,10 +230,15 @@ $('#lgBtn').onclick = function () {
   doLogin(n, p).catch(function (e) { toast(e.message, true); });
 };
 $('#lgPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#lgBtn').click(); });
-function logout() { ls('gapja_pin', null); ls('gapja_as', null); S.as = ''; S.memo = null; S.listAll = false; S.hist = []; S.detail = null; S.others = []; S.pending = []; S.sending = false; S.auth = null; S.d = null; $('#lgPin').value = ''; closeModal(); showLogin(); }
+function logout() { ls('gapja_pin', null); ls('gapja_as', null); S.as = ''; S.memo = null; S.fund = null; S.extraAdm = null; S.funds = []; S.fundsLoaded = false; S.listAll = false; S.hist = []; S.detail = null; S.others = []; S.pending = []; S.sending = false; S.auth = null; S.d = null; $('#lgPin').value = ''; closeModal(); showLogin(); }
 
 /* ===== 데이터 갱신 ===== */
-function applyData(r) { S.d = r; S.ym = r.ym; if (r.users) S.users = r.users; }
+function preloadFunds() {
+  if (!S.d || !S.d.user || !S.d.user.admin || S.fundsLoaded || S.as) return;
+  S.fundsLoaded = true;
+  api('adminOthers', {}, true).then(function (x) { if (x && x.ok !== false) { var had = (S.funds || []).length; S.funds = x.funds || []; if (!had && S.funds.length && S.tab === 'entry' && !S.detail && !modalOpen() && S.d) viewEntry(); } }).catch(function () { S.fundsLoaded = false; });
+}
+function applyData(r) { S.d = r; S.ym = r.ym; if (r.users) S.users = r.users; preloadFunds(); }
 function reload(ym) {
   return call('bootstrap', { ym: ym || S.ym }).then(function (r) { applyData(r); if (S.tab === 'admin') return loadAdmin(); }).then(render);
 }
@@ -251,7 +272,7 @@ function switchUser(name) {
   if (next === S.as) return closeModal();
   var prev = S.as; S.as = next; ls('gapja_as', next || null);
   call('bootstrap', {}).then(function (r) {
-    applyData(r); S.tab = 'entry'; S.form = null; S.editing = null; S.detail = null; S.admin = null; S.others = []; S.memo = null; S.listAll = false; S.hist = [];
+    applyData(r); S.tab = 'entry'; S.form = null; S.editing = null; S.detail = null; S.admin = null; S.others = []; S.memo = null; S.fund = null; S.extraAdm = null; S.listAll = false; S.hist = [];
     closeModal(); loadPending(); render(); window.scrollTo(0, 0);
     toast(next ? next + ' 님 이름으로 전환했습니다' : '내 계정으로 돌아왔습니다');
   }).catch(function (e) { S.as = prev; ls('gapja_as', prev || null); toast(e.message, true); });
@@ -276,12 +297,14 @@ function render() {
   $('#whoBtn').classList.toggle('via', !!S.as);
   var vb = $('#viaBar'); if (vb) { vb.classList.toggle('hide', !S.as); vb.textContent = S.as ? '🔁 관리자 ' + S.auth.name + ' 님이 ' + S.as + ' 님 이름으로 사용 중입니다 (오른쪽 위 이름을 누르면 전환)' : ''; }
   var tabs = [['entry', '✏️', '입력'], ['list', '🧾', '내역'], ['bal', '💰', '잔액'], ['close', '✅', '마감']];
-  if (d.user.admin) { tabs.push(['memo', '📝', '참고메모']); tabs.push(['admin', '⚙️', '관리']); }
+  if (d.user.admin) { tabs.push(['fund', '🎁', '별도예산']); tabs.push(['memo', '📝', '참고메모']); tabs.push(['admin', '⚙️', '관리']); }
+  $('#nav').classList.toggle('n7', tabs.length >= 7);
   $('#nav').innerHTML = tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span class="ic">' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
   Array.prototype.forEach.call($('#nav').children, function (b) { b.onclick = function () { S.tab = b.dataset.t; if (S.tab === 'entry') S.detail = null; if (S.tab === 'admin') { loadAdmin().then(render).catch(function (e) { toast(e.message, true); }); } else render(); window.scrollTo(0, 0); }; });
   $('#savebar').classList.toggle('hide', S.tab !== 'entry' || !canEnter() || !!S.detail);
   pushHist(); updateBack();
-  ({ entry: viewEntry, list: viewList, bal: viewBal, close: viewClose, memo: viewMemo, admin: viewAdmin })[S.tab]();
+  ({ entry: viewEntry, list: viewList, bal: viewBal, close: viewClose, fund: viewFund, memo: viewMemo, admin: viewAdmin })[S.tab]();
+  setTimeout(maybeExtraPop, 350);
 }
 function canEnter() { return S.d.monthStatus === '진행' || S.editing; }
 
@@ -305,6 +328,7 @@ function defaultDate() {
   var last = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
   return ym + '-' + ('0' + last).slice(-2);
 }
+function exAvail(f) { var x = S.d && S.d.extra; return !!(x && f && f.date && f.date.slice(0, 7) === x.ym); }
 function newForm() {
   var d = S.d, k = ls('gapja_kind') || '운영비', it; if (k === '기타') k = '운영비'; it = ls('gapja_item_' + k);
   var so = seoulNow(), hh = so.hour + ':' + so.minute, sa = null;
@@ -314,10 +338,10 @@ function newForm() {
   f.item = list.some(function (x) { return x.item === it; }) ? it : (f.kind === '운영비' ? (list.filter(function (x) { return x.item === d.user.opItem; })[0] || list[0] || {}).item : (list[0] || {}).item) || '';
   return f;
 }
-function itemsFor(kind) { return kind === '회의비' ? S.d.items.meet : kind === '운영비' ? S.d.items.ops : []; }
+function itemsFor(kind) { return kind === '회의비' ? S.d.items.meet : kind === '운영비' ? S.d.items.ops : kind === '별도예산' ? (S.funds || []).map(function (n) { return { item: n, label: n }; }) : []; }
 function cardsOf() { return (S.d && S.d.cfg.cards) || []; }
 function defaultCard() { var c = cardsOf(), sv = ls('gapja_card_' + (S.auth ? me() : '')); return c.indexOf(sv) >= 0 ? sv : (c.indexOf(me()) >= 0 ? me() : ''); }
-function kindLabel(e) { return e.kind === '기타' ? '기타(분류 대기)' : e.kind + '/' + e.item; }
+function kindLabel(e) { return e.kind === '기타' ? (e.extra ? '기타(추가예산 · 분류 대기)' : '기타(분류 대기)') : e.kind + '/' + e.item; }
 function attText(f) {
   var n = f.attName.trim();
   if (!n) return f.attN > 1 ? '외 ' + (f.attN - 1) + '명' : '';
@@ -325,7 +349,7 @@ function attText(f) {
   return n + ' 외 ' + (f.attN - 1) + '명';
 }
 function remainFor(f) {
-  if (f.kind === '기타') return undefined;
+  if (f.kind === '기타' || f.kind === '별도예산') return undefined;
   return balArr(f.kind).filter(function (g) { return g.item === f.item; })[0];
 }
 function viewEntry() {
@@ -337,10 +361,13 @@ function viewEntry() {
   if (!canEnter()) h += '<div class="banner">' + esc(ymLabel(S.ym)) + ' 장부는 <b>확정</b>되어 입력할 수 없습니다. 위의 ‹ › 로 진행 중인 달로 이동하세요.</div>';
   if (f.id) { var oe = (S.admin && S.admin.entries.filter(function (x) { return x.id === f.id; })[0]) || d.mine.filter(function (x) { return x.id === f.id; })[0]; h += '<div class="banner info">✏️ 내역을 수정하고 있습니다. (' + esc(md(f.date)) + ' ' + esc(f.vendor) + ')' + (oe ? '<br>입력자 ' + esc(oe.by) + (oe.created ? ' · ' + esc(oe.created.slice(0, 16)) : '') : '') + '</div>'; }
   var dis = !canEnter() ? ' disabled' : '';
-  h += '<div class="card"><label class="f">구분</label><div class="seg" id="kindSeg"><button data-k="운영비" class="' + (f.kind === '운영비' ? 'on' : '') + '">운영비</button><button data-k="회의비" class="' + (f.kind === '회의비' ? 'on' : '') + '">회의비</button><button data-k="기타" class="' + (f.kind === '기타' ? 'on' : '') + '">기타</button></div>';
+  var exOk = exAvail(f);
+  if (f.kind === '기타' && exOk && !f.extraInit && !f.id) { f.extra = true; f.extraInit = true; }
+  if (f.kind === '기타' && exOk) h += '<div class="card ex" style="padding:12px"><div class="sw" id="exSw"><div><b style="color:#92400e;font-size:16px">💰 추가예산으로 사용</b><div style="font-size:13px;color:#92400e;margin-top:2px">남은 추가예산 <b style="color:#000">' + won(S.d.extra.remain) + '원</b></div></div><div class="tg' + (f.extra ? ' on' : '') + '" id="exTog"></div></div></div>';
+  h += '<div class="card"><label class="f">구분</label><div class="seg" id="kindSeg"><button data-k="운영비" class="' + (f.kind === '운영비' ? 'on' : '') + '">운영비</button><button data-k="회의비" class="' + (f.kind === '회의비' ? 'on' : '') + '">회의비</button><button data-k="기타" class="' + (f.kind === '기타' ? 'on' : '') + '" style="position:relative">기타' + (exOk ? '<span class="dot">추가예산</span>' : '') + '</button>' + (d.user.admin && S.funds && S.funds.length ? '<button data-k="별도예산" class="' + (f.kind === '별도예산' ? 'on' : '') + '">별도예산</button>' : '') + '</div>';
   var items = itemsFor(f.kind);
-  if (f.kind === '기타') h += '<div class="hint" style="margin-top:10px">🗂 <b>기타</b>로 등록하면 관리자가 확인해서 회의비/운영비로 분류합니다. 분류되기 전에는 예산에서 차감되지 않습니다.</div><div id="remHint" class="hint"></div></div>';
-  else h += '<label class="f">' + (f.kind === '회의비' ? '회의비 그룹' : '운영비 이름') + '</label><select id="fItem"' + dis + '>' + items.map(function (x) { return '<option value="' + esc(x.item) + '"' + (x.item === f.item ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select><div class="hint" id="remHint"></div></div>';
+  if (f.kind === '기타') h += '<div class="hint" style="margin-top:10px">🗂 <b>기타</b>로 등록하면 관리자가 확인해서 분류합니다. 분류되기 전에는 예산에서 차감되지 않습니다.' + (exOk && f.extra ? ' 추가예산으로 쓴 금액은 <b>내 운영비 지출에 들어가지 않습니다.</b>' : '') + '</div><div id="remHint" class="hint"></div></div>';
+  else h += '<label class="f">' + (f.kind === '회의비' ? '회의비 그룹' : f.kind === '별도예산' ? '별도예산 이름' : '운영비 이름') + '</label><select id="fItem"' + dis + '>' + items.map(function (x) { return '<option value="' + esc(x.item) + '"' + (x.item === f.item ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('') + '</select><div class="hint" id="remHint"></div></div>';
   if (cardsOf().length) h += '<div class="card"><label class="f">사용한 카드 (명의자)</label><div class="chips" id="cardChips">' + chipHtml(cardsOf(), f.card) + '</div><div class="hint" id="cardHint"></div></div>';
   h += '<div class="card"><label class="f">금액 (원)</label><input class="amt" id="fAmt" type="text" inputmode="numeric" placeholder="0" value="' + (f.amount ? won(f.amount) : '') + '"' + dis + '><div class="quick"><button data-a="1000">+1천</button><button data-a="5000">+5천</button><button data-a="10000">+1만</button><button data-a="clear">지움</button></div><div class="hint" id="afterHint"></div>' +
     '<label class="f">사용처 (상호)</label><input id="fVen" type="text" list="venList" autocomplete="off" placeholder="예) 아라마크" value="' + esc(f.vendor) + '"' + dis + '><datalist id="venList"></datalist><div class="chips" id="venChips" style="margin-top:8px"></div></div>';
@@ -365,8 +392,9 @@ function chipHtml(list, sel) {
 function bindEntry() {
   var f = S.form;
   Array.prototype.forEach.call($('#kindSeg').children, function (b) {
-    b.onclick = function () { f.kind = b.dataset.k; if (f.kind !== '기타') ls('gapja_kind', f.kind); var l = itemsFor(f.kind), sv = ls('gapja_item_' + f.kind); f.item = (l.filter(function (x) { return x.item === sv; })[0] || (f.kind === '운영비' ? l.filter(function (x) { return x.item === S.d.user.opItem; })[0] : null) || l[0] || {}).item || ''; viewEntry(); };
+    b.onclick = function () { f.kind = b.dataset.k; if (f.kind === '운영비' || f.kind === '회의비') ls('gapja_kind', f.kind); var l = itemsFor(f.kind), sv = ls('gapja_item_' + f.kind); f.item = (l.filter(function (x) { return x.item === sv; })[0] || (f.kind === '운영비' ? l.filter(function (x) { return x.item === S.d.user.opItem; })[0] : null) || l[0] || {}).item || ''; viewEntry(); };
   });
+  var xt = $('#exTog'); if (xt) xt.onclick = function () { f.extra = !f.extra; f.extraInit = true; viewEntry(); };
   if ($('#fItem')) $('#fItem').onchange = function () { f.item = this.value; ls('gapja_item_' + f.kind, f.item); refreshHints(); };
   if ($('#cardChips')) $('#cardChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; f.card = b.dataset.v; ls('gapja_card_' + me(), f.card); $('#cardChips').innerHTML = chipHtml(cardsOf(), f.card); refreshHints(); };
   var amt = $('#fAmt');
@@ -376,7 +404,7 @@ function bindEntry() {
   });
   $('#fVen').oninput = function () { f.vendor = this.value; };
   $('#fVen').onchange = function () { f.vendor = this.value; applyVendorHint(f.vendor); };
-  $('#fDate').onchange = function () { f.date = this.value; refreshHints(); };
+  $('#fDate').onchange = function () { var had = exAvail(f); f.date = this.value; if (had !== exAvail(f) && f.kind === '기타') { viewEntry(); return; } refreshHints(); };
   $('#fTime').onchange = function () { f.start = this.value; };
   var el = $('#endLink'); if (el) el.onclick = function (e) { e.preventDefault(); f.showEnd = true; viewEntry(); };
   var fe = $('#fEnd'); if (fe) fe.onchange = function () { f.end = this.value; };
@@ -407,13 +435,16 @@ function refreshHints() {
   var ch = $('#cardHint'); if (ch) ch.innerHTML = !f.card ? '카드를 선택하세요.' : (f.card === me() ? '💳 내 명의 카드' : '💳 <b>' + esc(f.card) + '</b> 님 명의 카드');
   if (g) { rh.innerHTML = '남은 금액 <b>' + won(g.remain) + '원</b> <span style="color:var(--sub)">(' + ymLabel(S.ym) + ' 기준 · 사용 ' + won(g.used) + ' / 한도+이월 ' + won(g.limit + g.carry) + ')</span>'; rh.className = 'hint' + (g.remain < 0 ? ' bad' : ''); } else rh.textContent = '';
   var left = g ? g.remain - (Number(f.amount) || 0) : null;
-  if (g && f.amount) { ah.innerHTML = '저장하면 남는 금액 <b>' + won(left) + '원</b>' + (left < 0 ? ' — 한도를 넘습니다' : ''); ah.className = 'hint' + (left < 0 ? ' bad' : ''); } else ah.textContent = '';
+  if (!g && f.kind === '기타' && f.extra && exAvail(f)) {
+    var xl = S.d.extra.remain + (f.origAmt || 0) - (Number(f.amount) || 0);
+    if (f.amount) { ah.innerHTML = '등록하면 추가예산 남은 금액 <b>' + won(xl) + '원</b>' + (xl < 0 ? ' — 한도를 넘었지만 입력은 가능합니다' : ''); ah.className = 'hint' + (xl < 0 ? ' bad' : ''); } else ah.textContent = '';
+  } else if (g && f.amount) { ah.innerHTML = '저장하면 남는 금액 <b>' + won(left) + '원</b>' + (left < 0 ? ' — 한도를 넘습니다' : ''); ah.className = 'hint' + (left < 0 ? ' bad' : ''); } else ah.textContent = '';
   var w = $('#wdHint'); if (w) { var t = ''; if (/^\d{4}-\d{2}-\d{2}$/.test(f.date)) { var dt = new Date(f.date + 'T00:00:00'); t = '📅 ' + '일월화수목금토'[dt.getDay()] + '요일'; if (dt.getDay() === 0 || dt.getDay() === 6) t += ' (주말)'; if (f.date.slice(0, 7) !== S.ym) t += ' · ⚠️ ' + ymLabel(f.date.slice(0, 7)) + ' 장부에 저장됩니다'; } w.textContent = t; }
   var p = $('#attPrev'); if (p) p.textContent = attText(f) || '(없음)';
 }
 function collect() {
   var f = S.form;
-  return { id: f.id, kind: f.kind, item: f.kind === '기타' ? '' : f.item, date: f.date, start: f.start, end: f.showEnd ? f.end : '', amount: f.amount, vendor: f.vendor.trim(), biz: f.biz, purpose: f.purpose, att: attText(f), note: f.note.trim(), card: f.card || '' };
+  return { id: f.id, kind: f.kind, item: f.kind === '기타' ? '' : f.item, date: f.date, start: f.start, end: f.showEnd ? f.end : '', amount: f.amount, vendor: f.vendor.trim(), biz: f.biz, purpose: f.purpose, att: attText(f), note: f.note.trim(), card: f.card || '', extra: (f.kind === '기타' && f.extra && exAvail(f)) ? 1 : 0 };
 }
 function validate(e) {
   if (e.kind !== '기타' && !e.item) return '항목을 선택하세요.';
@@ -451,7 +482,7 @@ function viewMine() {
   S.pending.forEach(function (p) {
     if (p.state !== 'sending') return;
     var e = p.entry, ym = e.date.slice(0, 7); if (ym !== S.ym) return;
-    var it = { id: e.id || p.key, ym: ym, kind: e.kind, item: e.item, date: e.date, wd: wdC(e.date), start: e.start, end: e.end, amount: Number(e.amount), vendor: e.vendor, biz: e.biz, purpose: e.purpose, att: e.att, note: e.note, card: e.card || '', by: me(), status: '전송중', created: nowC(), updated: '' };
+    var it = { id: e.id || p.key, ym: ym, kind: e.kind, item: e.item, date: e.date, wd: wdC(e.date), start: e.start, end: e.end, amount: Number(e.amount), vendor: e.vendor, biz: e.biz, purpose: e.purpose, att: e.att, note: e.note, card: e.card || '', by: me(), status: '전송중', created: nowC(), updated: '', extra: e.extra ? 1 : 0 };
     var i = e.id ? out.findIndex(function (x) { return x.id === e.id; }) : -1;
     if (i >= 0) { it.created = out[i].created; out[i] = it; } else out.push(it);
   });
@@ -529,6 +560,7 @@ function onSaved(p, r) {
   remapHist(p.key, r.entry.id);
   if (S.detail && (S.detail.id === p.key || S.detail.id === r.entry.id)) { S.detail.id = r.entry.id; S.detail.cache = r.entry; }
   if (r.months) S.d.months = r.months;
+  if (r.extra !== undefined && r.ym === S.ym) S.d.extra = r.extra;
   if (r.needReload) { reload(S.ym).catch(function () { }); return; }
   if (r.ym !== S.ym) return;
   S.d.mine = S.d.mine.filter(function (x) { return x.id !== r.entry.id; });
@@ -599,7 +631,7 @@ function removeEntry(id, name) {
 function editEntry(e) {
   var m = (e.att || '').match(/^(.*?)\s*외\s*(\d+)\s*명$/), name = e.att || '', n = 1;
   if (m) { name = m[1]; n = Number(m[2]) + 1; }
-  S.form = { id: e.id, kind: e.kind, item: e.item, date: e.date, start: e.start, end: e.end, amount: e.amount, vendor: e.vendor, biz: e.biz, purpose: e.purpose, attName: name, attN: n, note: e.note, showEnd: !!e.end, card: e.card || '', cardOptional: !e.card };
+  S.form = { id: e.id, kind: e.kind, item: e.item, date: e.date, start: e.start, end: e.end, amount: e.amount, vendor: e.vendor, biz: e.biz, purpose: e.purpose, attName: name, attN: n, note: e.note, showEnd: !!e.end, card: e.card || '', cardOptional: !e.card, extra: !!e.extra, extraInit: true, origAmt: (e.extra && e.kind === '기타') ? e.amount : 0 };
   S.editFrom = S.detail ? S.detail.from : (S.tab === 'admin' ? 'admin' : 'list'); S.detail = null; S.editing = e.id; S.tab = 'entry'; render(); window.scrollTo(0, 0);
 }
 
@@ -673,7 +705,7 @@ function updateBack() {
 }
 
 /* ===== 저장 직후 서버에 "뒤처리 해 주세요" 신호 (알림·시트 갱신) — 기다리지 않음 ===== */
-var KICK_AFTER = { saveMemo: 1, deleteMemo: 1, saveEntry: 1, deleteEntry: 1, closeMonth: 1, reopenMine: 1, adminClassify: 1, adminReopen: 1, adminConfirm: 1, adminUnconfirm: 1, adminSaveLimit: 1, adminCreateMonth: 1 };
+var KICK_AFTER = { saveAlloc: 1, deleteAlloc: 1, saveFund: 1, deleteFund: 1, saveFundUse: 1, deleteFundUse: 1, saveMemo: 1, deleteMemo: 1, saveEntry: 1, deleteEntry: 1, closeMonth: 1, reopenMine: 1, adminClassify: 1, adminReopen: 1, adminConfirm: 1, adminUnconfirm: 1, adminSaveLimit: 1, adminCreateMonth: 1 };
 function scheduleKick() {
   clearTimeout(scheduleKick._t);
   scheduleKick._t = setTimeout(function () { if (S.auth && !S.sending) api('kick', {}, true).catch(function () { }); }, 1500);
@@ -737,7 +769,7 @@ function viewDetail() {
 
 function itemHtml(e, admin) {
   return '<div class="item tap" data-id="' + esc(e.id) + '"><div class="d"><b>' + esc(md(e.date)) + '</b><span>' + esc(e.wd) + (e.start ? ' ' + esc(e.start) : '') + '</span></div>' +
-    '<div class="m"><div class="v">' + esc(e.vendor) + '<span class="tag ' + esc(e.status) + '">' + esc(e.status) + '</span>' + (e.kind === '기타' ? '<span class="tag 기타">기타</span>' : '') + '</div><div class="s">' + esc((admin ? e.by + ' · ' : '') + kindLabel(e) + ' · ' + e.purpose + (e.att ? ' · ' + e.att : '') + (e.card ? ' · 💳' + e.card : '')) + (e.by ? '<div class="by">입력 ' + esc(e.by) + (e.created ? ' · ' + esc(e.created.slice(5, 16).replace('-', '/')) : '') + (e.ym && e.ym !== S.ym ? ' · ' + esc(ymLabel(e.ym)) : '') + '</div>' : '') + '</div>' +
+    '<div class="m"><div class="v">' + esc(e.vendor) + '<span class="tag ' + esc(e.status) + '">' + esc(e.status) + '</span>' + (e.kind === '기타' ? '<span class="tag 기타">기타</span>' : '') + (e.extra ? '<span class="tag xtag">추가예산</span>' : '') + '</div><div class="s">' + esc((admin ? e.by + ' · ' : '') + kindLabel(e) + ' · ' + e.purpose + (e.att ? ' · ' + e.att : '') + (e.card ? ' · 💳' + e.card : '')) + (e.by ? '<div class="by">입력 ' + esc(e.by) + (e.created ? ' · ' + esc(e.created.slice(5, 16).replace('-', '/')) : '') + (e.ym && e.ym !== S.ym ? ' · ' + esc(ymLabel(e.ym)) : '') + '</div>' : '') + '</div>' +
     '</div><div class="a"><b>' + won(e.amount) + '</b></div></div>';
 }
 function viewList() {
@@ -783,6 +815,142 @@ function viewBal() {
 }
 
 /* ===== 마감 ===== */
+
+/* ===== 추가예산: 직원 알림 팝업 ===== */
+function maybeExtraPop() {
+  var d = S.d; if (!d || S.as || !d.extraNew || !d.extraNew.length || modalOpen() || $('#exPop')) return;
+  var list = d.extraNew.slice(), tot = list.reduce(function (t, x) { return t + x.amount; }, 0);
+  var el = document.createElement('div'); el.id = 'exPop'; el.className = 'ov ctr';
+  el.innerHTML = '<div class="pop"><div class="em">💰</div><h3>예산이 추가 반영되었습니다</h3><div class="am">' + won(tot) + '원</div><p>입력할 때 <b>구분을 [기타]</b>로 선택하면<br>추가예산으로 사용할 수 있습니다.<br>다 쓰지 않아도 괜찮습니다.</p><button class="btn" id="exPopOk" style="margin:0">확인</button></div>';
+  document.body.appendChild(el);
+  $('#exPopOk').onclick = function () {
+    d.extraNew = []; if (el.parentNode) el.parentNode.removeChild(el);
+    api('ackExtra', {}, true).catch(function () { });
+  };
+}
+/* 저장은 화면을 막지 않고 뒤에서: 창을 바로 닫고 "저장됨"만 보여 줌 (실패하면 알리고 다시 열기) */
+function bgSave(fn, params, ok, reopen) {
+  closeModal(); var tk = {}; startFx(tk);
+  api(fn, params, true).then(function (r) { if (!r || r.ok === false) throw new Error((r && r.error) || '저장하지 못했습니다.'); ok(r); fxDone(tk); }).catch(function (e) { fxStop(); toast(e.message, true); if (reopen) setTimeout(reopen, 300); });
+}
+function numIn(el) { el.oninput = function () { var v = this.value.replace(/[^\d]/g, ''); this.value = v ? won(v) : ''; }; }
+function numVal(el) { return el.value.replace(/[^\d]/g, ''); }
+function allocModal(a, name0, keep) {
+  var ex = S.extraAdm, k = keep || {}, who = k.name || (a ? a.name : name0) || '', src = k.src || (a ? a.src : (ex.srcOptions[0] || {}).v) || '';
+  modal('<h3>' + (a ? '✏️ 추가예산 수정' : '➕ 추가예산 배분') + ' <small style="font-size:12px;color:var(--sub)">' + esc(ymLabel(S.ym)) + '</small></h3>' +
+    '<label class="f">받는 사람</label><div class="chips" id="alWho">' + ex.people.map(function (n) { return '<button class="chip' + (n === who ? ' on' : '') + '" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
+    '<label class="f">금액 (원)</label><input class="amt" id="alAmt" type="text" inputmode="numeric" placeholder="0" value="' + (k.amount || (a ? won(a.amount) : '')) + '">' +
+    '<label class="f">어느 예산에서 나눠주나요? <small style="color:var(--sub)">(관리자 기록용 · 전체 예산은 늘지 않음)</small></label><div class="chips" id="alSrc">' + ex.srcOptions.map(function (o) { return '<button class="chip' + (o.v === src ? ' on' : '') + '" data-v="' + esc(o.v) + '">' + esc(o.label) + '</button>'; }).join('') + '</div>' +
+    '<label class="f">메모 (선택)</label><input id="alMemo" type="text" maxlength="80" placeholder="예) 12월 연말 정리 배분" value="' + esc(k.memo != null ? k.memo : (a ? a.memo : '')) + '">' +
+    '<div class="banner info" style="margin-top:12px">저장하면 받는 사람이 앱을 열 때 <b>"예산이 추가 반영되었습니다"</b> 알림이 뜹니다.</div>' +
+    '<button class="btn" id="alOk">' + (a ? '수정 저장' : '배분하기') + '</button>' + (a ? '<button class="btn red" id="alDel">삭제</button>' : '') + '<button class="btn sec" id="alNo">취소</button>', function (m) {
+      numIn(m.querySelector('#alAmt'));
+      m.querySelector('#alWho').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; who = b.dataset.v; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); };
+      m.querySelector('#alSrc').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; src = b.dataset.v; Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); };
+      m.querySelector('#alNo').onclick = closeModal;
+      m.querySelector('#alOk').onclick = function () {
+        var amt = numVal(m.querySelector('#alAmt')), memo = m.querySelector('#alMemo').value.trim();
+        if (!who) return toast('받는 사람을 선택하세요.', true);
+        if (!amt) return toast('금액을 입력하세요.', true);
+        if (!src) return toast('어느 예산에서 나눠주는지 선택하세요.', true);
+        var keepV = { name: who, src: src, amount: won(amt), memo: memo };
+        bgSave('saveAlloc', { alloc: { id: a ? a.id : '', ym: S.ym, name: who, amount: amt, src: src, memo: memo } }, function (r) { S.extraAdm = r; S.adminStale = false; toast(who + ' 님에게 ' + won(amt) + '원 ' + (a ? '수정' : '배분') + ' 완료'); render(); }, function () { allocModal(a, name0, keepV); });
+      };
+      var del = m.querySelector('#alDel'); if (del) del.onclick = function () {
+        confirmBox('배분을 삭제할까요?', [a.name + ' · ' + won(a.amount) + '원'], '삭제', true).then(function (ok) { if (ok) bgSave('deleteAlloc', { id: a.id }, function (r) { S.extraAdm = r; render(); toast('삭제했습니다.'); }, null); });
+      };
+    });
+}
+function exUserModal(name) {
+  var ex = S.extraAdm, u = ex.users.filter(function (x) { return x.name === name; })[0]; if (!u) return;
+  var als = ex.allocs.filter(function (a) { return a.name === name; }), used = (ex.usedEntries || []).filter(function (e) { return e.by === name; });
+  modal('<h3>💰 ' + esc(name) + ' · 추가예산 <small style="font-size:12px;color:var(--sub)">' + esc(ymLabel(S.ym)) + '</small></h3>' +
+    '<div class="three"><div>배분<b>' + won(u.alloc) + '</b></div><div>사용<b>' + won(u.used) + '</b></div><div>잔액<b class="' + (u.remain < 0 ? 'neg' : '') + '">' + won(u.remain) + '</b></div></div>' +
+    '<div class="lab" style="margin-top:12px">배분 내역 (누르면 수정·삭제)</div>' + (als.length ? als.map(function (a) { return '<div class="grp tap" data-a="' + esc(a.id) + '"><div class="n">' + won(a.amount) + '원<div style="font-size:12px;color:var(--sub);font-weight:500">' + esc(srcLabel(a.src)) + (a.memo ? ' · ' + esc(a.memo) : '') + (a.ack ? '' : ' · 아직 알림 확인 전') + '</div></div></div>'; }).join('') : '<div class="hint">배분 내역이 없습니다.</div>') +
+    '<div class="lab" style="margin-top:12px">사용 내역</div>' + (used.length ? used.map(function (e) { return '<div class="grp"><div class="n">' + esc(md(e.date)) + ' ' + esc(e.vendor) + '<div style="font-size:12px;color:var(--sub);font-weight:500">' + esc(kindLabel(e)) + '</div></div><div class="r"><b class="c-red">' + won(e.amount) + '</b></div></div>'; }).join('') : '<div class="hint">아직 사용한 내역이 없습니다.</div>') +
+    '<div style="height:10px"></div><button class="btn amber" id="euAdd">➕ ' + esc(name) + ' 님에게 추가 배분</button><button class="btn sec" id="euNo">닫기</button>', function (m) {
+      m.querySelector('#euNo').onclick = closeModal;
+      m.querySelector('#euAdd').onclick = function () { allocModal(null, name); };
+      Array.prototype.forEach.call(m.querySelectorAll('[data-a]'), function (el) { el.onclick = function () { allocModal(als.filter(function (a) { return a.id === el.dataset.a; })[0], name); }; });
+    });
+}
+
+/* ===== 별도예산 (시상금·기부금 등 · 회의비/운영비와 따로 · 관리자 전용) ===== */
+var FUND_C = { '시상금': ['#B4A7D6', '#EDE7F6'], '기부금': ['#9DC3E6', '#DDEBF7'], '기타': ['#BFBFBF', '#EDEDED'] };
+function dayDiff(until) { return Math.round((new Date(until + 'T00:00:00') - new Date(seoulToday() + 'T00:00:00')) / 86400000); }
+function viewFund() {
+  if (!S.d.user.admin) { S.tab = 'entry'; return render(); }
+  if (!S.fund) {
+    $('#main').innerHTML = '<div class="empty">별도예산을 불러오는 중…</div>';
+    return call('fundList').then(function (r) { S.fund = r; S.funds = r.funds.map(function (x) { return x.name; }); if (S.tab === 'fund') viewFund(); }).catch(function (e) { toast(e.message, true); });
+  }
+  var f = S.fund, t = f.total;
+  var h = '<div class="banner info">🎁 <b>별도예산</b>은 시상금·기부금처럼 <b>회의비·운영비에 포함되지 않는</b> 예산입니다. 1년 안에 쓰면 되고, 관리자만 보입니다.</div>';
+  h += '<div class="card" style="border:1.5px solid #c4b5fd;background:#faf5ff"><h3 style="color:#6d28d9">🎁 별도예산 전체</h3><div class="three" style="--c:#6d28d9"><div>받은 금액<b>' + won(t.amount) + '</b></div><div>사용한 금액<b>' + won(t.used) + '</b></div><div>남은 금액<b class="' + (t.remain < 0 ? 'neg' : '') + '">' + won(t.remain) + '</b></div></div></div>';
+  h += '<button class="btn" id="fdAdd" style="background:#6d28d9">➕ 별도예산 등록</button>';
+  if (!f.funds.length) h += '<div class="card"><div class="empty">등록된 별도예산이 없습니다.<br>시상금·기부금을 받으면 [별도예산 등록]을 누르세요.</div></div>';
+  f.funds.forEach(function (x) {
+    var c = FUND_C[x.kind] || FUND_C['기타'], pct = x.amount > 0 ? Math.min(100, Math.max(0, x.used / x.amount * 100)) : 100, dd = dayDiff(x.until);
+    var dtxt = dd < 0 ? '<b style="color:#dc2626">기한이 ' + (-dd) + '일 지났습니다</b>' : dd <= 30 ? '<b style="color:#c2410c">기한 D-' + dd + '</b>' : '기한 ' + md(x.until).replace('/', '월 ') + '일까지';
+    h += '<div class="card" style="border-left:6px solid ' + c[0] + ';background:' + c[1] + '"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><span class="tag" style="background:' + c[0] + ';color:#222;margin:0 6px 0 0">' + esc(x.kind) + '</span><b style="font-size:17px">' + esc(x.name) + '</b><div style="font-size:12.5px;color:var(--sub);margin-top:4px">' + esc(md(x.date)) + ' 받음 · ' + dtxt + (x.note ? ' · ' + esc(x.note) : '') + '</div></div><button class="btn sm sec" data-fe="' + esc(x.id) + '" style="width:auto;margin:0">수정</button></div>' +
+      '<div class="three" style="margin-top:10px"><div>받은 금액<b>' + won(x.amount) + '</b></div><div>사용<b class="c-red">' + won(x.used) + '</b></div><div>잔액<b class="' + (x.remain < 0 ? 'neg' : '') + '">' + won(x.remain) + '</b></div></div><div class="bar" style="margin-top:10px"><i style="width:' + pct + '%;background:' + c[0] + '"></i></div>' +
+      (x.uses.length ? '<table class="tb2" style="margin-top:10px"><tr><th>날짜</th><th>사용 내용</th><th>금액</th></tr>' + x.uses.map(function (u) { return '<tr data-fu="' + esc(u.id) + '" data-f="' + esc(x.id) + '"><td>' + esc(md(u.date)) + '</td><td>' + esc(u.content) + (u.app ? ' <span class="tagx">' + esc(u.by) + ' 입력</span>' : '') + (u.note ? '<div style="font-size:11.5px;color:var(--sub)">' + esc(u.note) + '</div>' : '') + '</td><td>' + won(u.amount) + '</td></tr>'; }).join('') + '</table>' : '<div class="hint" style="margin-top:8px">아직 사용한 내역이 없습니다.</div>') +
+      '<button class="btn" data-fa="' + esc(x.id) + '" style="margin-top:10px;background:' + c[0] + ';color:#1b2333">➕ 사용 내역 추가</button></div>';
+  });
+  h += '<div class="hint" style="text-align:center">직원이 앱에서 입력한 추가예산 사용분은 [관리자 > 마감]에서 이 예산으로 분류하면 여기에 합산됩니다.</div>';
+  $('#main').innerHTML = h;
+  $('#fdAdd').onclick = function () { fundModal(null); };
+  var byId = function (id) { return f.funds.filter(function (x) { return x.id === id; })[0]; };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-fe]'), function (b) { b.onclick = function () { fundModal(byId(b.dataset.fe)); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-fa]'), function (b) { b.onclick = function () { fundUseModal(byId(b.dataset.fa), null); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('tr[data-fu]'), function (tr) { tr.onclick = function () { var fd = byId(tr.dataset.f); fundUseModal(fd, fd.uses.filter(function (u) { return u.id === tr.dataset.fu; })[0]); }; });
+}
+function fundModal(x, keep) {
+  var k = keep || {}, kind = k.kind || (x ? x.kind : S.fund.kinds[0]);
+  modal('<h3>🎁 별도예산 ' + (x ? '수정' : '등록') + '</h3>' +
+    '<label class="f">구분</label><div class="chips" id="fdKind">' + S.fund.kinds.map(function (n) { return '<button class="chip' + (n === kind ? ' on' : '') + '" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
+    '<label class="f">내용 (이름)</label><input id="fdName" type="text" maxlength="40" placeholder="예) 2026 안전 시상금" value="' + esc(k.name != null ? k.name : (x ? x.name : '')) + '">' +
+    '<label class="f">받은 금액 (원)</label><input class="amt" id="fdAmt" type="text" inputmode="numeric" placeholder="0" value="' + (k.amount || (x ? won(x.amount) : '')) + '">' +
+    '<div class="row"><div><label class="f">받은 날짜</label><input type="date" id="fdDate" value="' + esc(k.date || (x ? x.date : S.fund.today)) + '"></div><div><label class="f">사용 기한</label><input type="date" id="fdUntil" value="' + esc(k.until != null ? k.until : (x ? x.until : '')) + '"></div></div><div class="hint">사용 기한을 비워 두면 받은 날짜로부터 1년으로 정해집니다.</div>' +
+    '<label class="f">비고 (선택)</label><input id="fdNote" type="text" maxlength="120" value="' + esc(k.note != null ? k.note : (x ? x.note : '')) + '">' +
+    '<div style="height:12px"></div><button class="btn" id="fdOk">' + (x ? '수정 저장' : '등록') + '</button>' + (x ? '<button class="btn red" id="fdDel">삭제</button>' : '') + '<button class="btn sec" id="fdNo">취소</button>', function (m) {
+      numIn(m.querySelector('#fdAmt'));
+      m.querySelector('#fdKind').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; kind = b.dataset.v; Array.prototype.forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); }); };
+      m.querySelector('#fdNo').onclick = closeModal;
+      m.querySelector('#fdOk').onclick = function () {
+        var v = { name: m.querySelector('#fdName').value.trim(), amount: numVal(m.querySelector('#fdAmt')), date: m.querySelector('#fdDate').value, until: m.querySelector('#fdUntil').value, note: m.querySelector('#fdNote').value.trim(), kind: kind };
+        if (!v.name) return toast('내용(이름)을 입력하세요.', true);
+        if (!v.amount) return toast('받은 금액을 입력하세요.', true);
+        if (!v.date) return toast('받은 날짜를 선택하세요.', true);
+        bgSave('saveFund', { fund: { id: x ? x.id : '', date: v.date, kind: v.kind, name: v.name, amount: v.amount, until: v.until, note: v.note } }, function (r) { S.fund = r; S.funds = r.funds.map(function (f) { return f.name; }); viewFund(); toast('저장했습니다 ✓'); }, function () { fundModal(x, { kind: v.kind, name: v.name, amount: won(v.amount), date: v.date, until: v.until, note: v.note }); });
+      };
+      var del = m.querySelector('#fdDel'); if (del) del.onclick = function () {
+        confirmBox('별도예산을 삭제할까요?', [x.name + ' · ' + won(x.amount) + '원', '사용 내역이 있으면 삭제되지 않습니다.'], '삭제', true).then(function (ok) { if (ok) bgSave('deleteFund', { id: x.id }, function (r) { S.fund = r; S.funds = r.funds.map(function (f) { return f.name; }); viewFund(); toast('삭제했습니다.'); }, null); });
+      };
+    });
+}
+function fundUseModal(fd, u, keep) {
+  var k = keep || {};
+  modal('<h3>🎁 ' + esc(fd.name) + ' · 사용 ' + (u ? '수정' : '추가') + '</h3><div class="hint" style="margin:-4px 0 8px">잔액 <b>' + won(fd.remain) + '원</b>' + (u && u.app ? ' · <b>' + esc(u.by) + '</b> 님이 앱에서 입력한 내역' : '') + '</div>' +
+    '<label class="f">사용 내용</label><input id="fuC" type="text" maxlength="80" placeholder="예) 직원 격려 식사" value="' + esc(k.content != null ? k.content : (u ? u.content : '')) + '">' +
+    '<label class="f">금액 (원)</label><input class="amt" id="fuA" type="text" inputmode="numeric" placeholder="0" value="' + (k.amount || (u ? won(u.amount) : '')) + '">' +
+    '<label class="f">날짜</label><input type="date" id="fuD" value="' + esc(k.date || (u ? u.date : S.fund.today)) + '">' +
+    '<label class="f">비고 (선택)</label><input id="fuN" type="text" maxlength="120" value="' + esc(k.note != null ? k.note : (u ? u.note : '')) + '">' +
+    '<div style="height:12px"></div><button class="btn" id="fuOk">' + (u ? '수정 저장' : '추가') + '</button>' + (u && !u.app ? '<button class="btn red" id="fuDel">삭제</button>' : '') + '<button class="btn sec" id="fuNo">취소</button>', function (m) {
+      numIn(m.querySelector('#fuA')); m.querySelector('#fuNo').onclick = closeModal;
+      m.querySelector('#fuOk').onclick = function () {
+        var v = { content: m.querySelector('#fuC').value.trim(), amount: numVal(m.querySelector('#fuA')), date: m.querySelector('#fuD').value, note: m.querySelector('#fuN').value.trim() };
+        if (!v.content) return toast('사용 내용을 입력하세요.', true);
+        if (!v.amount) return toast('금액을 입력하세요.', true);
+        if (!v.date) return toast('날짜를 선택하세요.', true);
+        bgSave('saveFundUse', { use: { id: u ? u.id : '', fund: fd.name, date: v.date, content: v.content, amount: v.amount, note: v.note } }, function (r) { S.fund = r; viewFund(); toast(r.warn ? '저장했습니다. ' + r.warn : '저장했습니다 ✓', !!r.warn); }, function () { fundUseModal(fd, u, { content: v.content, amount: won(v.amount), date: v.date, note: v.note }); });
+      };
+      var del = m.querySelector('#fuDel'); if (del) del.onclick = function () {
+        confirmBox('사용 내역을 삭제할까요?', [u.content + ' · ' + won(u.amount) + '원'], '삭제', true).then(function (ok) { if (ok) bgSave('deleteFundUse', { id: u.id }, function (r) { S.fund = r; viewFund(); toast('삭제했습니다.'); }, null); });
+      };
+    });
+}
+
 /* ===== 참고메모 (관리자 전용 · 예산에 반영되지 않는 기록) ===== */
 var MEMO_C = { '본부청구': ['#F4B183', '#FCE4D6'], '시상금': ['#B4A7D6', '#EDE7F6'], '야식결재': ['#A9D08E', '#E2EFDA'], '기타': ['#BFBFBF', '#EDEDED'] };
 function viewMemo() {
@@ -842,15 +1010,70 @@ function memoModal(e) {
 }
 
 var SIGNER_ROLE = { '서성태': 'ER팀장', '조경남': '본관팀장', '권기현': 'A조팀장', '이석인': 'B조팀장', '김태영': 'C조팀장', '김형진': '암병원팀장', '한현식': '센터팀장', '백만호': '실장' };
+function stBlock(title, tag, g) {
+  return '<div class="blk"><h4><span>' + title + '</span><small>' + tag + '</small></h4><div class="stl"><div>이월<b class="c-blue">' + won(g.carry) + '</b></div><div>예산<b class="c-black">' + won(g.limit) + '</b></div><div>지출<b class="c-red">' + won(g.used) + '</b></div><div>잔액<b class="' + (g.remain < 0 ? 'neg' : 'c-black') + '">' + won(g.remain) + '</b></div></div></div>';
+}
+function ymTitle(ym) { return ym.slice(0, 4) + '년 ' + Number(ym.slice(5)) + '월'; }
+function srcLabel(v) { var o = (S.extraAdm && S.extraAdm.srcOptions || []).filter(function (x) { return x.v === v; })[0]; return o ? o.label : (v || '(미지정)'); }
+function srcShort(v) { return srcLabel(v).replace(/\(\d+\)/, '').replace(' 회의비', '').replace('별도예산 · ', '별도·').replace('운영비 남은 금액', '운영비'); }
+/* 일반 사용자: 월 정산(소속 그룹 회의비 + 본인 운영비) + 공용 운영비(참고) */
+function settleHtml() {
+  var d = S.d, meet = d.balances.meet, ops = d.balances.ops, own = ops.filter(function (g) { return g.item !== '공용'; }), com = ops.filter(function (g) { return g.item === '공용'; })[0];
+  var h = '<div class="card"><h3>📋 ' + esc(ymTitle(S.ym)) + ' 월 정산</h3>', sum = 0, n = 0;
+  meet.forEach(function (g) { h += stBlock('🍽 회의비 · ' + esc(g.label), '소속 그룹', g); sum += g.remain; n++; });
+  own.forEach(function (g) { h += stBlock('💳 운영비 · ' + esc(g.label), '본인', g); sum += g.remain; n++; });
+  if (!n) h += '<div class="empty" style="padding:14px">조회할 수 있는 예산이 없습니다.</div>';
+  else h += '<div class="sumbar"><span>합 계 잔액 <small>(회의비 + 본인 운영비)</small></span><b>' + won(sum) + '원</b></div>';
+  if (com) h += '<div style="margin-top:8px;border-top:1px solid var(--line)">' + stBlock('🏢 운영비 · 공용', '참고 · 합계에 포함 안 됨', com) + '</div>';
+  return h + '</div>';
+}
+function extraUserHtml() {
+  var x = S.d.extra; if (!x) return '';
+  return '<div class="card ex"><h3>💰 추가예산 사용 내역</h3><div class="three"><div>배분받은 금액<b>' + won(x.alloc) + '</b></div><div>사용한 금액<b>' + won(x.used) + '</b></div><div>남은 금액<b class="' + (x.remain < 0 ? 'neg' : '') + '">' + won(x.remain) + '</b></div></div>' +
+    (x.items.length ? '<table class="tb2"><tr><th>날짜</th><th>사용처</th><th>금액</th></tr>' + x.items.map(function (i) { return '<tr><td>' + esc(md(i.date)) + '</td><td>' + esc(i.vendor) + '</td><td>' + won(i.amount) + '</td></tr>'; }).join('') + '<tr class="t"><td colspan="2">합 계</td><td>' + won(x.used) + '</td></tr></table>' : '<div class="hint" style="margin-top:8px">아직 사용한 내역이 없습니다. 입력할 때 구분을 [기타]로 고르면 추가예산으로 쓸 수 있습니다.</div>') +
+    '<div class="hint" style="margin-top:8px">' + (x.remain < 0 ? '배분받은 금액을 넘었습니다. 관리자가 확인합니다. ' : '남은 금액은 다 쓰지 않아도 괜찮습니다. ') + '위 사용분은 내 운영비 지출에는 들어가지 않습니다.</div></div>';
+}
+/* 최고 관리자: 전체 월 정산 + 카드별 사용 + 추가예산 현황 + 분류 대기 */
+function adminCloseHtml() {
+  var a = S.admin, ex = S.extraAdm, sm = a.summary, h = '';
+  var tb = function (rows) { return '<table class="t"><tr><th>구분</th><th class="c-blue">이월</th><th>예산</th><th class="c-red">지출</th><th>잔액</th></tr>' + rows + '</table>'; };
+  var ro = function (g) { return '<tr><td>' + esc(g.label) + '</td><td class="c-blue">' + won(g.carry) + '</td><td>' + won(g.limit) + '</td><td class="c-red">' + won(g.used) + '</td><td class="' + (g.remain < 0 ? 'neg' : '') + '"><b>' + won(g.remain) + '</b></td></tr>'; };
+  h += '<div class="card"><h3>📋 ' + esc(ymTitle(S.ym)) + ' 월 정산 <small style="font-size:12px;color:var(--sub);font-weight:600">(관리자 · 전체)</small></h3><div class="lab">회의비 계</div>' + tb(sm.meet.map(ro).join('') + sumRow('회의비 계', sm.meetTotal)) + '<div class="lab" style="margin-top:12px">운영비 계</div>' + tb(sm.ops.map(ro).join('') + sumRow('운영비 계', sm.opsTotal)) +
+    '<div class="sumbar"><span>합 계 잔액</span><b>' + won(sm.meetTotal.remain + sm.opsTotal.remain) + '원</b></div></div>';
+  if (a.cards && a.cards.length) h += '<div class="card"><h3>💳 카드별 사용 금액</h3><table class="t"><tr><th>명의자</th><th>건수</th><th class="c-red">금액</th></tr>' + a.cards.map(function (c) { return '<tr><td>' + esc(c.card) + '</td><td>' + c.count + '</td><td class="c-red">' + won(c.amount) + '</td></tr>'; }).join('') + '</table></div>';
+  var tA = ex.users.reduce(function (t, u) { return { a: t.a + u.alloc, u: t.u + u.used, r: t.r + u.remain }; }, { a: 0, u: 0, r: 0 });
+  h += '<div class="card ex"><h3>💰 추가예산 배분 현황 <small style="font-size:12px;font-weight:600">(관리자 전용)</small></h3>';
+  if (ex.users.length) {
+    h += '<div class="three"><div>총 배분<b>' + won(tA.a) + '</b></div><div>총 사용<b>' + won(tA.u) + '</b></div><div>남은 금액<b class="' + (tA.r < 0 ? 'neg' : '') + '">' + won(tA.r) + '</b></div></div><table class="tb2" id="exUsers"><tr><th>이름</th><th>배분</th><th>사용</th><th>잔액</th><th>재원</th></tr>' +
+      ex.users.map(function (u) { return '<tr data-n="' + esc(u.name) + '"><td>' + esc(u.name) + '</td><td>' + won(u.alloc) + '</td><td>' + won(u.used) + '</td><td class="' + (u.remain < 0 ? 'neg' : '') + '"><b>' + won(u.remain) + '</b></td><td style="text-align:center;font-size:11.5px">' + esc(u.srcs.map(srcShort).join('·')) + '</td></tr>'; }).join('') +
+      '<tr class="t"><td>합 계</td><td>' + won(tA.a) + '</td><td>' + won(tA.u) + '</td><td>' + won(tA.r) + '</td><td></td></tr></table>' +
+      '<div class="lab" style="margin-top:12px;color:#92400e">재원별 배분 합계 <span style="font-weight:500">(전체 예산은 그대로, 나눠 준 금액만 기록)</span></div><table class="tb2"><tr><th>재원</th><th>배분</th><th>사용</th></tr>' + ex.sources.map(function (r) { return '<tr><td>' + esc(srcLabel(r.src)) + '</td><td>' + won(r.alloc) + '</td><td>' + won(r.used) + '</td></tr>'; }).join('') + '</table><div class="hint" style="margin-top:6px">이름을 누르면 배분·사용 내역을 보고 고칠 수 있습니다.</div>';
+  } else h += '<div class="empty" style="padding:14px">' + esc(ymLabel(S.ym)) + '에 배분한 추가예산이 없습니다.</div>';
+  h += '<button class="btn amber" id="exAdd">➕ 추가예산 배분하기</button></div>';
+  if (ex.pending.length) h += '<div class="card" style="border:1.5px solid #fdba74"><h3>🗂 분류 대기 <small style="font-size:12px;color:var(--sub);font-weight:600">기타 · 추가예산으로 쓴 내역 ' + ex.pending.length + '건</small></h3><div id="exPend">' + ex.pending.map(function (e) { return itemHtml(e, true); }).join('') + '</div><div class="hint">내역을 눌러 <b>회의비/운영비/별도예산</b>으로 분류하면 그 예산에 합산됩니다. 추가예산 사용 기록은 그대로 남습니다.</div></div>';
+  return h;
+}
+function bindAdminClose() {
+  var b = $('#exAdd'); if (b) b.onclick = function () { allocModal(null, ''); };
+  var u = $('#exUsers'); if (u) Array.prototype.forEach.call(u.querySelectorAll('tr[data-n]'), function (tr) { tr.onclick = function () { exUserModal(tr.dataset.n); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('#exPend .item'), function (el) {
+    el.onclick = function () { var e = S.others.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!e) return; if (monthOpenOf(e.ym)) classifyModal(e); else toast(ymLabel(e.ym) + ' 장부는 확정되어 분류할 수 없습니다. ([관리]에서 확정 취소 후 분류)', true); };
+  });
+}
 function viewClose() {
-  var d = S.d, st = d.closure.status, open = d.monthStatus === '진행', signed = !!d.closure.signed, h = '';
-  h += '<div class="card"><h3>' + esc(ymLabel(S.ym)) + ' 마감</h3><div class="kv"><span>내가 입력한 내역</span><b>' + d.myCount + '건</b></div><div class="kv"><span>합계(지출)</span><b class="c-red">' + won(d.myAmount) + '원</b></div><div class="kv"><span>내 상태</span><b><span class="tag ' + esc(st) + '" style="margin:0">' + esc(st) + '</span></b></div>' +
-    '<div class="kv"><span>내 서명</span><b>' + (signed ? '✍️ 완료' : '<span style="color:var(--sub);font-weight:600">아직 없음</span>') + '</b></div><div class="kv"><span>이번 달 장부</span><b>' + esc(d.monthStatus || '미생성') + '</b></div></div>';
+  var d = S.d, st = d.closure.status, open = d.monthStatus === '진행', signed = !!d.closure.signed, isAdm = !!d.user.admin, h = '';
+  if (isAdm && (!S.admin || S.admin.ym !== S.ym || !S.extraAdm || S.extraAdm.ym !== S.ym || S.adminStale)) {
+    $('#main').innerHTML = '<div class="empty">불러오는 중…</div>';
+    return loadAdmin().then(function () { if (S.tab === 'close') viewClose(); }).catch(function (e) { toast(e.message, true); });
+  }
+  h += isAdm ? adminCloseHtml() : settleHtml() + extraUserHtml();
+  h += '<div class="card"><h3>' + esc(ymLabel(S.ym)) + ' 마감</h3><div class="kv"><span>내가 입력한 내역</span><b>' + d.myCount + '건</b></div><div class="kv"><span>합계(지출)</span><b class="c-red">' + won(d.myAmount) + '원</b></div><div class="kv"><span>내 상태</span><b><span class="tag ' + esc(st) + '" style="margin:0">' + esc(st) + '</span></b></div></div>';
   if (!open) h += '<div class="banner">이 달은 관리자가 <b>확정</b>했습니다. 더 이상 수정할 수 없습니다.</div>';
-  else if (st === '마감' && signed) h += '<div class="banner info">✅ 서명하고 마감했습니다. 서명은 결재란에 들어갑니다.<br>마감은 확인용 표시라서, <b>마감 후에도 입력·수정·삭제</b>를 할 수 있습니다.</div><button class="btn red" id="reopen">마감 취소 (서명도 지워집니다)</button>';
-  else if (st === '마감') h += '<div class="banner">마감은 되어 있지만 <b>서명이 아직 없습니다.</b> 결재란에 들어갈 서명을 해 주세요.</div><button class="btn green" id="doSign">✍️ 서명하기</button><button class="btn red" id="reopen">마감 취소</button>';
-  else h += '<div class="banner info">이번 달 입력을 모두 마쳤으면 <b>서명하고 마감</b>해 주세요.<br>서명은 결재란에 자동으로 들어갑니다. 마감은 확인용 표시라서 <b>마감 후에도 수정·삭제·추가</b>할 수 있습니다.</div><button class="btn green" id="doClose"' + (d.myCount ? '' : ' disabled') + '>✍️ 서명하고 마감하기</button>';
+  else if (st === '마감' && signed) h += '<div class="banner info">✅ 마감했습니다.<br>마감은 확인용 표시라서 <b>마감 후에도 입력·수정·삭제</b>를 할 수 있습니다.</div><button class="btn red" id="reopen">마감 취소 (서명도 지워집니다)</button>';
+  else if (st === '마감') h += '<div class="banner">마감은 되어 있지만 <b>서명이 아직 없습니다.</b> 서명해 주세요.</div><button class="btn green okbig" id="doSign">✍️ 결재하기</button><button class="btn red" id="reopen">마감 취소</button>';
+  else h += '<div class="banner info">이번 달 입력을 모두 마쳤으면 서명하고 마감해 주세요.<br>서명 마감은 확인용 표시라서 마감 후에도 수정·삭제·추가할 수 있습니다.</div><button class="btn green okbig" id="doClose"' + (d.myCount ? '' : ' disabled') + '>✍️ 마감하기</button>';
   $('#main').innerHTML = h;
+  if (isAdm) bindAdminClose();
   var go = function () { if (S.pending.length) return toast('아직 저장되지 않은 내역이 있습니다. [입력] 탭에서 확인하세요.', true); openSign(); };
   var c = $('#doClose'); if (c) c.onclick = go;
   var sg = $('#doSign'); if (sg) sg.onclick = go;
@@ -864,10 +1087,10 @@ function viewClose() {
 function openSign() {
   var d = S.d, ym = S.ym, role = SIGNER_ROLE[me()] || '', strokes = S.sigStrokes || [], cur = null, len = 0, cv, ctx2, W = 0, H = 0, dpr = Math.max(1, window.devicePixelRatio || 1);
   strokes.forEach(function (st) { for (var i = 1; i < st.length; i++) len += Math.hypot(st[i].x - st[i - 1].x, st[i].y - st[i - 1].y); });
-  modal('<h3>✍️ 서명 후 [확정]</h3><div class="hint" style="margin:-4px 0 10px"><b>' + esc(me()) + '</b> 님' + (role ? ' · 결재란 <b>' + esc(role) + '</b> 칸' : '') + ' · ' + esc(ymLabel(ym)) + ' · ' + d.myCount + '건 ' + won(d.myAmount) + '원</div>' +
+  modal('<h3>✍️ 결재하기</h3><div class="hint" style="margin:-4px 0 10px"><b>' + esc(me()) + '</b> 님 · ' + esc(ymLabel(ym)) + '</div>' +
     '<div class="pad" id="sgBox"><canvas id="sgPad"></canvas><div class="ph2" id="sgHint">여기에 서명하세요</div><div class="ln"></div></div>' +
     '<div class="two"><button class="btn sec" id="sgClr">↺ 다시 쓰기</button><button class="btn" id="sgOk" disabled>확정</button></div>' +
-    '<button class="btn link" id="sgNo">취소</button><div class="hint" style="margin-top:2px">손가락으로 칸 안에 서명하세요. 서명이 있어야 [확정]이 눌립니다.</div>', function (m) {
+    '<button class="btn link" id="sgNo">취소</button><div class="hint" style="margin-top:2px">손가락으로 서명하세요. 서명이 있어야 [확정]이 눌립니다.</div>', function (m) {
       cv = m.querySelector('#sgPad'); var box = m.querySelector('#sgBox');
       W = box.clientWidth; H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
       ctx2 = cv.getContext('2d'); ctx2.scale(dpr, dpr); ctx2.lineCap = 'round'; ctx2.lineJoin = 'round'; ctx2.strokeStyle = '#1d2a5a'; ctx2.lineWidth = 3.4;
@@ -920,14 +1143,14 @@ function closeWithSig(ym, uri) {
 }
 
 /* ===== 관리자 ===== */
-function loadAdmin() { return Promise.all([call('adminDashboard', { ym: S.ym }), call('adminOthers', {})]).then(function (x) { S.admin = x[0]; S.others = x[1].others || []; }); }
+function loadAdmin() { return Promise.all([call('adminDashboard', { ym: S.ym }), call('adminOthers', {}), call('extraAdmin', { ym: S.ym })]).then(function (x) { S.admin = x[0]; S.others = x[1].others || []; S.funds = x[1].funds || []; S.extraAdm = x[2]; S.adminStale = false; }); }
 /* 화면은 그대로 두고 뒤에서 조용히 최신 상태로 맞춤 */
 function refreshAdminQuiet() {
   var ym = S.ym;
-  return Promise.all([api('bootstrap', { ym: ym }, true), api('adminDashboard', { ym: ym }, true), api('adminOthers', {}, true)]).then(function (x) {
+  return Promise.all([api('bootstrap', { ym: ym }, true), api('adminDashboard', { ym: ym }, true), api('adminOthers', {}, true), api('extraAdmin', { ym: ym }, true)]).then(function (x) {
     if (x.some(function (r) { return !r || r.ok === false; }) || S.ym !== ym) return;
-    applyData(x[0]); S.admin = x[1]; S.others = x[2].others || [];
-    if (!S.detail || S.tab !== 'entry') { if (S.tab === 'admin' || S.tab === 'bal' || S.tab === 'list') render(); } else viewDetail();
+    applyData(x[0]); S.admin = x[1]; S.others = x[2].others || []; S.funds = x[2].funds || []; S.extraAdm = x[3]; S.adminStale = false;
+    if (!S.detail || S.tab !== 'entry') { if (S.tab === 'admin' || S.tab === 'bal' || S.tab === 'list' || S.tab === 'close') render(); } else viewDetail();
   }).catch(function () { });
 }
 function classifyModal(e) {
@@ -935,14 +1158,14 @@ function classifyModal(e) {
   var item = mine ? mine.item : (itemsFor('운영비')[0] || {}).item || '';
   function opts(k) { return itemsFor(k).map(function (x) { return '<option value="' + esc(x.item) + '"' + (x.item === item ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join(''); }
   modal('<h3>🏷 기타 내역 분류</h3><div class="card dl" style="box-shadow:none;border:1px solid var(--line);padding:6px 12px">' + dRow('사용처', esc(e.vendor)) + dRow('금액', '<span class="c-red">' + won(e.amount) + '원</span>') + dRow('일시', esc(md(e.date)) + ' ' + esc(e.start || '')) + dRow('입력자', esc(e.by || '-')) + dRow('카드', e.card ? '💳 ' + esc(e.card) : '-') + dRow('목적/비고', esc((e.purpose || '-') + (e.note ? ' / ' + e.note : ''))) + '</div>' +
-    '<label class="f">어느 예산에서 차감할까요?</label><div class="seg" id="ckSeg"><button data-k="운영비" class="on">운영비</button><button data-k="회의비">회의비</button></div>' +
+    '<label class="f">어느 예산에서 차감할까요?</label><div class="seg" id="ckSeg"><button data-k="운영비" class="on">운영비</button><button data-k="회의비">회의비</button>' + ((S.funds || []).length ? '<button data-k="별도예산">별도예산</button>' : '') + '</div>' +
     '<label class="f" id="ckLbl">운영비 이름</label><select id="ckItem">' + opts('운영비') + '</select><div style="height:12px"></div>' +
     '<button class="btn" id="ckOk">이 항목으로 분류하기</button><button class="btn sec" id="ckEdit">✏️ 내용 전체 수정</button><button class="btn red" id="ckDel">🗑 삭제</button><button class="btn sec" id="ckNo">닫기</button>', function (m) {
       var sel = m.querySelector('#ckItem');
       Array.prototype.forEach.call(m.querySelector('#ckSeg').children, function (b) {
         b.onclick = function () {
           kind = b.dataset.k; item = ''; Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); });
-          sel.innerHTML = opts(kind); item = sel.value; m.querySelector('#ckLbl').textContent = kind === '회의비' ? '회의비 그룹' : '운영비 이름';
+          sel.innerHTML = opts(kind); item = sel.value; m.querySelector('#ckLbl').textContent = kind === '회의비' ? '회의비 그룹' : kind === '별도예산' ? '별도예산 이름' : '운영비 이름';
         };
       });
       sel.onchange = function () { item = sel.value; };
