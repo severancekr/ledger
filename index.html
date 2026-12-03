@@ -82,6 +82,10 @@ nav.n7 button{font-size:11px}nav.n7 button .ic{font-size:21px}
 .btn.link{background:none;color:var(--sub);font-size:14px;font-weight:600;padding:10px;text-decoration:underline}
 .back{flex:none;background:rgba(255,255,255,.14);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;padding:0}
 .back:disabled{opacity:.3}
+.rowb{display:flex;gap:8px}.rowb>.btn{width:auto;flex:1}
+.paste{border:2px dashed #3b82f6;background:#eff6ff}.paste .ph{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:6px}.paste .ph b{color:#1d4ed8;font-size:16px}.paste .pk{font-size:11.5px;color:#3b82f6;font-weight:700}
+.paste textarea{width:100%;box-sizing:border-box;border:1.5px solid #93c5fd;border-radius:12px;padding:10px;font-size:15px;background:#fff;font-family:inherit;resize:vertical}
+.paste .got{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;background:#fff;border:1px solid #bfdbfe;border-radius:12px;padding:9px 12px;margin-top:8px;font-size:15px}.paste .got span{color:var(--sub)}
 .spin.dk{border-color:rgba(30,41,59,.15);border-top-color:#1e3a8a}
 .hct td,.hct th{padding:6px 3px}.hct td:first-child{white-space:nowrap}
 input.ni{width:62px;padding:8px 6px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;text-align:right;background:#fff;box-sizing:border-box}
@@ -167,7 +171,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background
 /* GitHub 에 올리기 전에, 아래 따옴표 안에 Apps Script 서버 주소(…/exec)를 한 번 넣어 두세요. 넣어 두면 앱 화면에는 주소 입력칸이 나오지 않습니다. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxDCxawyV7qsWyTIl4oKm8W9a7AjBd3kYhh-RXFz48SbmzjjAcW4S93GJBBFbcwmMgI/exec';
 var $ = function (s) { return document.querySelector(s); };
-var S = { hc: null, fundsLoaded: false, fund: null, extraAdm: null, funds: [], as: '', users: [], memo: null, memoFilter: '전체', listAll: false, adminStale: false, sigStrokes: null, auth: null, d: null, ym: null, tab: 'entry', admin: null, form: null, filter: '전체', editing: null, busy: 0, pending: [], sending: false, detail: null, others: [] };
+var S = { sms: null, hc: null, fundsLoaded: false, fund: null, extraAdm: null, funds: [], as: '', users: [], memo: null, memoFilter: '전체', listAll: false, adminStale: false, sigStrokes: null, auth: null, d: null, ym: null, tab: 'entry', admin: null, form: null, filter: '전체', editing: null, busy: 0, pending: [], sending: false, detail: null, others: [] };
 /* 지금 앱을 쓰는 사람 이름 (관리자가 다른 사람 이름으로 전환했으면 그 사람) */
 function me() { return S.as || (S.auth && S.auth.name) || ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -333,7 +337,41 @@ function defaultDate() {
   return ym + '-' + ('0' + last).slice(-2);
 }
 function exAvail(f) { var x = S.d && S.d.extra; return !!(x && f && f.date && f.date.slice(0, 7) === x.ym); }
+
+/* ===== 카드 승인 문자 붙여넣기: "12/03 13:24 · 77,000원 일시불 · 다미분식" → 날짜·시간·금액·상호 ===== */
+function parseSms(text) {
+  var raw = String(text || '').replace(/\r/g, ''), res = { ok: false, warn: '' };
+  var dm = raw.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})\s*(오전|오후)?\s*(\d{1,2})\s*:\s*(\d{2})/);
+  var am = null, re = /(\d[\d,]*)\s*원/g, mm;
+  while ((mm = re.exec(raw))) { var v = Number(mm[1].replace(/,/g, '')); if (v > 0) { am = { v: v, end: mm.index + mm[0].length, line: raw.slice(0, mm.index).split('\n').length - 1 }; break; } }
+  if (!dm || !am) { res.error = !dm && !am ? '날짜·시간과 금액(예: 77,000원)을 찾지 못했습니다.' : !dm ? '날짜·시간(예: 12/03 13:24)을 찾지 못했습니다.' : '금액(예: 77,000원)을 찾지 못했습니다.'; return res; }
+  var mo = Number(dm[1]), dd = Number(dm[2]), hh = Number(dm[4]), mi = Number(dm[5]);
+  if (dm[3] === '오후' && hh < 12) hh += 12; if (dm[3] === '오전' && hh === 12) hh = 0;
+  if (mo < 1 || mo > 12 || dd < 1 || dd > 31 || hh > 23 || mi > 59) { res.error = '날짜·시간 형식이 올바르지 않습니다.'; return res; }
+  var today = seoulToday(), yr = Number(today.slice(0, 4)), cand = yr + '-' + ('0' + mo).slice(-2) + '-' + ('0' + dd).slice(-2);
+  if (cand > today && (new Date(cand + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000 > 31) { yr -= 1; cand = yr + '-' + ('0' + mo).slice(-2) + '-' + ('0' + dd).slice(-2); }
+  var chk = new Date(cand + 'T00:00:00'); if (chk.getMonth() + 1 !== mo) { res.error = '없는 날짜입니다.'; return res; }
+  // 상호: 금액 뒤쪽 글(같은 줄 → 다음 줄들)에서 일시불·할부·누적 같은 말을 뺀 첫 줄
+  var after = raw.slice(am.end).split('\n').map(function (x) { return x.replace(/일시불|\d+\s*개월\s*할부|할부|\(.*?\)\s*$/g, '').trim(); }).filter(function (x) { return x && !/^(누적|잔여|잔액|한도|포인트|승인|취소|\[|http)/.test(x) && !/^[\d,\s:\/.]+원?$/.test(x); });
+  var vendor = after[0] || '';
+  if (!vendor) { var before = raw.slice(0, am.end).split('\n').map(function (x) { return x.trim(); }).filter(function (x) { return x && !/\d{1,2}\s*[\/.]\s*\d{1,2}\s*(오전|오후)?\s*\d{1,2}:\d{2}/.test(x) && !/원|\[|승인|님$|MY COMPANY/.test(x); }); vendor = before.length ? before[before.length - 1] : ''; }
+  if (/취소/.test(raw.slice(0, 80))) res.warn = '승인 취소 문자로 보입니다. 금액을 확인하세요.';
+  res.ok = true; res.date = cand; res.time = ('0' + hh).slice(-2) + ':' + ('0' + mi).slice(-2); res.amount = am.v; res.vendor = vendor.slice(0, 40);
+  if (!vendor) res.warn = (res.warn ? res.warn + ' ' : '') + '상호를 찾지 못했습니다. 직접 입력하세요.';
+  return res;
+}
+function smsFill(text) {
+  var r = parseSms(text), f = S.form;
+  if (!r.ok) { toast(r.error + ' 문자를 통째로 붙여 넣어 보세요.', true); return false; }
+  f.date = r.date; f.start = r.time; f.amount = String(r.amount); if (r.vendor) f.vendor = r.vendor;
+  S.sms = { text: text, r: r };
+  viewEntry();
+  var v = $('#fVen'); if (v && r.vendor) v.dispatchEvent(new Event('change'));
+  toast('문자에서 날짜·시간·금액·상호를 채웠습니다 ✓' + (r.warn ? ' ' + r.warn : ''), !!r.warn);
+  return true;
+}
 function newForm() {
+  S.sms = null;
   var d = S.d, k = ls('gapja_kind') || '운영비', it; if (k === '기타') k = '운영비'; it = ls('gapja_item_' + k);
   var so = seoulNow(), hh = so.hour + ':' + so.minute, sa = null;
   try { sa = JSON.parse(ls('gapja_att_' + me()) || 'null'); } catch (e) { sa = null; }
@@ -365,6 +403,13 @@ function viewEntry() {
   if (!canEnter()) h += '<div class="banner">' + esc(ymLabel(S.ym)) + ' 장부는 <b>확정</b>되어 입력할 수 없습니다. 위의 ‹ › 로 진행 중인 달로 이동하세요.</div>';
   if (f.id) { var oe = (S.admin && S.admin.entries.filter(function (x) { return x.id === f.id; })[0]) || d.mine.filter(function (x) { return x.id === f.id; })[0]; h += '<div class="banner info">✏️ 내역을 수정하고 있습니다. (' + esc(md(f.date)) + ' ' + esc(f.vendor) + ')' + (oe ? '<br>입력자 ' + esc(oe.by) + (oe.created ? ' · ' + esc(oe.created.slice(0, 16)) : '') : '') + '</div>'; }
   var dis = !canEnter() ? ' disabled' : '';
+  if (!f.id && canEnter()) {
+    var sr = S.sms && S.sms.r;
+    h += '<div class="card paste"><div class="ph"><b>📩 카드 승인 문자 붙여넣기</b><span class="pk">날짜·시간·금액·상호 자동 입력</span></div>' +
+      '<textarea id="smsTx" rows="3" placeholder="카드 승인 문자를 여기에 붙여넣으세요&#10;예) 12/03 13:24&#10;77,000원 일시불&#10;다미분식">' + esc(sr ? S.sms.text : '') + '</textarea>' +
+      '<div class="rowb" style="margin-top:8px"><button class="btn" id="smsGo" style="margin:0">✨ 자동 입력</button>' + (sr ? '<button class="btn sec" id="smsClr" style="margin:0;flex:none;width:84px">지우기</button>' : '') + '</div>' +
+      (sr ? '<div class="got"><span>날짜</span><b>' + esc(sr.date) + '</b><span>시간</span><b>' + esc(sr.time) + '</b><span>금액</span><b>' + won(sr.amount) + '원</b><span>상호</span><b>' + esc(sr.vendor || '(없음)') + '</b></div><div class="hint" style="color:#15803d;font-weight:700">✓ 아래 칸에 채웠습니다. 틀린 곳만 고치세요.' + (sr.warn ? ' <span style="color:#b45309">' + esc(sr.warn) + '</span>' : '') + '</div>' : '') + '</div>';
+  }
   var exOk = exAvail(f);
   if (f.kind === '기타' && exOk && !f.extraInit && !f.id) { f.extra = true; f.extraInit = true; }
   if (f.kind === '기타' && exOk) h += '<div class="card ex" style="padding:12px"><div class="sw" id="exSw"><div><b style="color:#92400e;font-size:16px">💰 추가예산으로 사용</b><div style="font-size:13px;color:#92400e;margin-top:2px">남은 추가예산 <b style="color:#000">' + won(S.d.extra.remain) + '원</b></div></div><div class="tg' + (f.extra ? ' on' : '') + '" id="exTog"></div></div></div>';
@@ -398,6 +443,12 @@ function bindEntry() {
   Array.prototype.forEach.call($('#kindSeg').children, function (b) {
     b.onclick = function () { f.kind = b.dataset.k; if (f.kind === '운영비' || f.kind === '회의비') ls('gapja_kind', f.kind); var l = itemsFor(f.kind), sv = ls('gapja_item_' + f.kind); f.item = (l.filter(function (x) { return x.item === sv; })[0] || (f.kind === '운영비' ? l.filter(function (x) { return x.item === S.d.user.opItem; })[0] : null) || l[0] || {}).item || ''; viewEntry(); };
   });
+  var sg = $('#smsGo'); if (sg) {
+    var tx = $('#smsTx');
+    sg.onclick = function () { if (!tx.value.trim()) return toast('카드 승인 문자를 붙여 넣으세요.', true); smsFill(tx.value); };
+    tx.onpaste = function () { setTimeout(function () { if (/\d\s*원/.test(tx.value) && /\d{1,2}\s*[\/.]\s*\d{1,2}/.test(tx.value)) smsFill(tx.value); }, 60); };
+    var sc = $('#smsClr'); if (sc) sc.onclick = function () { S.sms = null; viewEntry(); };
+  }
   var xt = $('#exTog'); if (xt) xt.onclick = function () { f.extra = !f.extra; f.extraInit = true; viewEntry(); };
   if ($('#fItem')) $('#fItem').onchange = function () { f.item = this.value; ls('gapja_item_' + f.kind, f.item); refreshHints(); };
   if ($('#cardChips')) $('#cardChips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; f.card = b.dataset.v; ls('gapja_card_' + me(), f.card); $('#cardChips').innerHTML = chipHtml(cardsOf(), f.card); refreshHints(); };
