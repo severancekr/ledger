@@ -83,6 +83,18 @@ nav.n7 button{font-size:11px}nav.n7 button .ic{font-size:21px}
 .back{flex:none;background:rgba(255,255,255,.14);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;padding:0}
 .back:disabled{opacity:.3}
 .inst{margin:10px 12px 0;max-width:616px;margin-left:auto;margin-right:auto;background:#fff;border:2px solid #2F5597;border-radius:14px;padding:12px 13px;box-shadow:0 2px 8px rgba(31,56,100,.15);font-size:14px;line-height:1.5}.inst .t{font-weight:800;color:var(--navy);font-size:15px;margin-bottom:4px}.inst ol{margin:6px 0 8px;padding-left:20px}.inst .bt{display:flex;gap:8px;margin-top:8px}.inst .bt button{flex:1;border:0;border-radius:10px;padding:11px;font-weight:700;background:var(--navy);color:#fff}.inst .bt button.sec{background:#eef2fa;color:var(--navy);flex:none;width:96px}
+.sk .card i{display:block;height:14px;border-radius:7px;margin:12px 0;background:linear-gradient(90deg,#eceff6 25%,#f8f9fc 50%,#eceff6 75%);background-size:200% 100%;animation:shim 1.2s infinite linear}
+.sk .w40{width:40%}.sk .w50{width:50%}.sk .w60{width:60%}.sk .w70{width:70%}.sk .w80{width:80%}.sk .w90{width:90%}
+@keyframes shim{to{background-position:-200% 0}}
+#syncBar{position:fixed;left:0;right:0;top:0;height:3px;z-index:90;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(90deg,transparent,#60a5fa,transparent) no-repeat;background-size:40% 100%;animation:syncRun 1s infinite linear}
+#syncBar.on{opacity:1}
+@keyframes syncRun{from{background-position:-40% 0}to{background-position:140% 0}}
+#offBar{background:#fef3c7;color:#92400e;font-size:12.5px;padding:6px 14px;text-align:center}
+main.fresh{animation:freshIn .45s ease}
+@keyframes freshIn{from{opacity:.45}to{opacity:1}}
+#boot{position:fixed;inset:0;z-index:80;background:var(--bg)}
+#boot .top{background:var(--navy);height:calc(54px + env(safe-area-inset-top));color:#fff;font-weight:800;font-size:16px;display:flex;align-items:flex-end;padding:0 14px 14px}
+#boot .sk{max-width:640px;margin:12px auto 0;padding:0 12px}
 .rowb{display:flex;gap:8px}.rowb>.btn{width:auto;flex:1}
 .paste{border:2px dashed #3b82f6;background:#eff6ff}.paste .ph{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:6px}.paste .ph b{color:#1d4ed8;font-size:16px}.paste .pk{font-size:11.5px;color:#3b82f6;font-weight:700}
 .paste textarea{width:100%;box-sizing:border-box;border:1.5px solid #93c5fd;border-radius:12px;padding:10px;font-size:15px;background:#fff;font-family:inherit;resize:vertical}
@@ -140,6 +152,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background
 </style>
 </head>
 <body>
+<div id="syncBar"></div>
+<div id="boot" class="hide"><div class="top">📒 장부</div><div class="sk"><div class="card"><i class="w40"></i><i class="w90"></i><i class="w70"></i></div><div class="card"><i class="w60"></i><i class="w90"></i><i class="w50"></i><i class="w80"></i></div><div class="card"><i class="w50"></i><i class="w90"></i></div></div></div>
 <div id="login" class="login hide">
   <img class="logo" src="icon-192.png" alt="" onerror="this.style.display='none'">
   <h2>회의비 장부</h2><p>이름과 PIN을 입력하세요</p>
@@ -158,13 +172,14 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background
     <div class="mnav"><button id="mPrev">‹</button><span id="mLabel"></span><button id="mNext">›</button></div>
     <button class="who" id="whoBtn"></button>
   </header>
+  <div id="offBar" class="hide"></div>
   <div id="viaBar" class="hide"></div>
   <main id="main"></main>
   <div class="savebar hide" id="savebar"><div class="in"><button class="btn" id="saveBtn">등록하기</button></div></div>
   <nav id="nav"></nav>
 </div>
 <div id="toast"></div>
-<div id="busy" class="hide"><div>잠시만요…</div></div>
+<div id="busy" class="hide"><div>처리 중…</div></div>
 <div id="modal"></div>
 
 <script>
@@ -173,34 +188,44 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background
 var API_URL = 'https://script.google.com/macros/s/AKfycbxDCxawyV7qsWyTIl4oKm8W9a7AjBd3kYhh-RXFz48SbmzjjAcW4S93GJBBFbcwmMgI/exec';
 var $ = function (s) { return document.querySelector(s); };
 var S = { sms: null, hc: null, fundsLoaded: false, fund: null, extraAdm: null, funds: [], as: '', users: [], memo: null, memoFilter: '전체', listAll: false, adminStale: false, sigStrokes: null, auth: null, d: null, ym: null, tab: 'entry', admin: null, form: null, filter: '전체', editing: null, busy: 0, pending: [], sending: false, detail: null, others: [] };
+S.cs = {}; S.wseq = 0; S.wfly = 0; S.navTok = 0; S.bgl = {}; S.adminFresh = {}; S.syn = 0; S.lastSync = 0; S.defYm = ''; S.bootYm = ''; S.renderLater = false; S.pendLoaded = false;
 /* 지금 앱을 쓰는 사람 이름 (관리자가 다른 사람 이름으로 전환했으면 그 사람) */
 function me() { return S.as || (S.auth && S.auth.name) || ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function won(n) { n = Math.round(Number(n) || 0); return (n < 0 ? '-' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 function toast(msg, err) { var t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = ''; }, err ? 4200 : 2200); }
-function busy(on) { S.busy += on ? 1 : -1; $('#busy').classList.toggle('hide', S.busy <= 0); }
+/* 오래 걸릴 때만(0.6초 넘으면) "처리 중" 표시 — 금방 끝나는 일에는 화면이 번쩍이지 않게 */
+function busy(on) {
+  S.busy += on ? 1 : -1; if (S.busy < 0) S.busy = 0;
+  var el = $('#busy'); clearTimeout(busy._t);
+  if (S.busy <= 0) el.classList.add('hide');
+  else if (el.classList.contains('hide')) busy._t = setTimeout(function () { if (S.busy > 0) el.classList.remove('hide'); }, 600);
+}
 function api(fn, params, quiet) {
   var req = { fn: fn, auth: S.auth, params: params || {} };
   if (S.as) req.as = S.as;
+  var isW = !READ_FN[fn], ended = false, wend = function () { if (isW && !ended) { ended = true; S.wseq++; S.wfly--; } };
+  if (isW) { S.wseq++; S.wfly++; }
   if (!quiet) busy(true);
   return new Promise(function (resolve, reject) {
-    var done = function (txt) { if (!quiet) busy(false); try { var o = typeof txt === 'string' ? JSON.parse(txt) : txt; if (KICK_AFTER[fn] && o && o.ok !== false) scheduleKick(); resolve(o); } catch (e) { reject(new Error('응답을 읽지 못했습니다.')); } };
-    var fail = function (e) { if (!quiet) busy(false); reject(new Error((e && e.message) || '서버에 연결하지 못했습니다. 인터넷을 확인하세요.')); };
+    var done = function (txt) { if (!quiet) busy(false); wend(); try { var o = typeof txt === 'string' ? JSON.parse(txt) : txt; if (KICK_AFTER[fn] && o && o.ok !== false) scheduleKick(); resolve(o); } catch (e) { var er = new Error('응답을 읽지 못했습니다.'); er.net = true; reject(er); } };
+    var fail = function (e) { if (!quiet) busy(false); wend(); var er = new Error((e && e.message) || '서버에 연결하지 못했습니다. 인터넷을 확인하세요.'); er.net = true; reject(er); };
     var url = API_URL || ls('gapja_api');
     if (!url) return fail(new Error('서버 주소가 설정되지 않았습니다. 관리자에게 문의하세요.'));
     fetch(url, { method: 'POST', body: JSON.stringify(req) }).then(function (r) { return r.text(); }).then(done).catch(fail);
   });
 }
-function call(fn, params) {
-  return api(fn, params).then(function (r) { if (r && r.ok === false) throw new Error(r.error || '처리하지 못했습니다.'); return r; });
+var READ_FN = { bootstrap: 1, adminDashboard: 1, adminOthers: 1, extraAdmin: 1, hcGet: 1, fundList: 1, memoList: 1, kick: 1 };   // 읽기만 하는 요청 (나머지는 저장·변경)
+function call(fn, params, quiet) {
+  return api(fn, params, quiet).then(function (r) { if (r && r.ok === false) throw new Error(r.error || '처리하지 못했습니다.'); return r; });
 }
 function modal(html, onMount) {
   var m = $('#modal'); m.innerHTML = '<div class="ov"><div class="sheet">' + html + '</div></div>';
   m.querySelector('.ov').addEventListener('click', function (e) { if (e.target.classList.contains('ov')) closeModal(); });
   if (onMount) onMount(m);
 }
-function closeModal() { $('#modal').innerHTML = ''; }
+function closeModal() { $('#modal').innerHTML = ''; if (S.renderLater) setTimeout(softRender, 60); }
 function confirmBox(title, lines, okText, danger) {
   return new Promise(function (res) {
     modal('<h3>' + esc(title) + '</h3><ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><button class="btn ' + (danger ? 'red' : '') + '" id="cfOk">' + esc(okText || '확인') + '</button><button class="btn sec" id="cfNo">취소</button>', function (m) {
@@ -211,6 +236,201 @@ function confirmBox(title, lines, okText, danger) {
 }
 function ymLabel(ym) { return ym ? ym.slice(0, 4) + '.' + ym.slice(5) : ''; }
 function md(date) { return Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10)); }
+
+/* ===== 저장해 둔 자료(캐시) + 뒤에서 조용히 새로고침 =====
+   앱을 열면 지난번 자료를 바로 보여 주고, 서버에서 새 자료가 오면 달라진 경우에만 부드럽게 바꿉니다. */
+var BUILD = '20261205a', CKP = 'gapja_c_';
+function ckKey(k) { return CKP + BUILD + ':' + (S.auth ? S.auth.name : '') + ':' + (S.as || '') + ':' + k; }
+function cget(k) { try { var s = localStorage.getItem(ckKey(k)); if (!s) return null; var o = JSON.parse(s); return o && o.v ? o : null; } catch (e) { return null; } }
+function cput(k, obj) {
+  if (!S.auth) return;
+  var key = ckKey(k), s;
+  try { s = JSON.stringify(obj); } catch (e) { return; }
+  if (S.cs[key] === s || s.length > 1800000) return;
+  var line = '{"t":' + Date.now() + ',"v":' + s + '}';
+  try { localStorage.setItem(key, line); S.cs[key] = s; }
+  catch (e) { cprune(); try { localStorage.setItem(key, line); S.cs[key] = s; } catch (e2) { /* 저장 공간이 모자라면 그냥 건너뜀 */ } }
+}
+function cprune() {   // 공간이 모자라면 오래된 것부터 절반 정리
+  try {
+    var arr = [], i, k, t;
+    for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(CKP) === 0) { t = 0; try { t = JSON.parse(localStorage.getItem(k)).t || 0; } catch (e) { /* 무시 */ } arr.push([k, t]); } }
+    arr.sort(function (a, b) { return a[1] - b[1]; });
+    arr.slice(0, Math.ceil(arr.length / 2)).forEach(function (x) { localStorage.removeItem(x[0]); delete S.cs[x[0]]; });
+  } catch (e) { /* 무시 */ }
+}
+function cclear(onlyOld) {   // onlyOld: 앱 버전이 바뀌어 쓸 수 없게 된 예전 저장분만 지움
+  try {
+    var del = [], i, k;
+    for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(CKP) === 0 && (!onlyOld || k.indexOf(CKP + BUILD + ':') !== 0)) del.push(k); }
+    del.forEach(function (x) { localStorage.removeItem(x); });
+    if (!onlyOld) S.cs = {};
+  } catch (e) { /* 무시 */ }
+}
+function stripD(d) { var o = {}, k; for (k in d) o[k] = d[k]; o.extraNew = []; return o; }   // "예산 추가" 알림창 표시는 저장하지 않음(매번 서버가 알려 줌)
+function persistSoon() { clearTimeout(persistSoon._t); persistSoon._t = setTimeout(persistNow, 700); }
+function persistNow() {
+  if (!S.auth || !S.d) return;
+  var d = stripD(S.d); cput('bs:' + S.d.ym, d); if (S.d.ym === S.defYm) cput('bs:@', d);
+  if (S.d.user && S.d.user.admin) {
+    if (adminOk()) cput('adm:' + S.ym, { admin: S.admin, others: S.others, funds: S.funds, extraAdm: S.extraAdm, hc: S.hc });
+    if (S.fund) cput('fund', S.fund);
+    if (S.memo) cput('memo', S.memo);
+  }
+}
+function skel() { return '<div class="sk"><div class="card"><i class="w40"></i><i class="w90"></i><i class="w70"></i></div><div class="card"><i class="w60"></i><i class="w90"></i><i class="w50"></i><i class="w80"></i></div><div class="card"><i class="w50"></i><i class="w90"></i></div></div>'; }
+function retryBox(txt, again) {
+  $('#main').innerHTML = '<div class="empty">' + esc(txt) + '<br><button class="btn sec" id="rtBtn" style="margin-top:12px">다시 시도</button></div>';
+  $('#rtBtn').onclick = function () { $('#main').innerHTML = skel(); again(); };
+}
+/* 뒤에서 가져오는 중이면 맨 위에 가는 파란 선만 살짝 (0.5초 넘게 걸릴 때만) */
+function syncUi(n) {
+  S.syn = Math.max(0, S.syn + n); var el = $('#syncBar'); clearTimeout(syncUi._t);
+  if (S.syn > 0) { if (!el.classList.contains('on')) syncUi._t = setTimeout(function () { if (S.syn > 0) el.classList.add('on'); }, 500); }
+  else el.classList.remove('on');
+}
+function tracked(p) { syncUi(1); var d = false, end = function () { if (!d) { d = true; syncUi(-1); } }; return p.then(function (x) { end(); return x; }, function (e) { end(); throw e; }); }
+function hhmm(t) {
+  try { var o = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', hourCycle: 'h23', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t)).forEach(function (x) { o[x.type] = x.value; }); return Number(o.month) + '/' + Number(o.day) + ' ' + o.hour + ':' + o.minute; } catch (e) { return ''; }
+}
+function netFail() {
+  var t = S.lastSync || S.cacheT || 0, el = $('#offBar');
+  el.textContent = '📴 인터넷이 불안정해서 저장해 둔 자료를 보여 드리고 있어요' + (t ? ' (마지막 갱신 ' + hhmm(t) + ')' : '');
+  el.classList.remove('hide'); S.off = true;
+}
+function netOk() { if (S.off) { S.off = false; $('#offBar').classList.add('hide'); } }
+function syncErr(e) {
+  if (e && e.net) return netFail();
+  if (Date.now() - (S.errToastT || 0) > 30000) { S.errToastT = Date.now(); toast((e && e.message) || '불러오지 못했습니다.', true); }
+}
+function authErr(r) { var e = new Error((r && r.error) || '불러오지 못했습니다.'); e.auth = /PIN|맞지|사용자를 찾/.test(e.message); return e; }
+function authFail(msg) {
+  cclear(); ls('gapja_pin', null); S.auth = null; S.d = null; S.admin = null; closeModal();
+  showLogin(msg || 'PIN이 바뀌었거나 맞지 않습니다. 다시 로그인하세요.');
+}
+/* 입력 중(글자를 치는 중)이거나 창이 열려 있으면 화면을 바꾸지 않고 기다렸다가, 끝나면 바꿈 */
+function typingNow() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest('#main')); }
+function softRender() {
+  if (!S.d || !S.auth) return;
+  if (modalOpen() || typingNow() || $('#exPop')) { S.renderLater = true; return; }
+  S.renderLater = false;
+  var y = window.scrollY; render(); window.scrollTo(0, y);
+  var m = $('#main'); m.classList.remove('fresh'); void m.offsetWidth; m.classList.add('fresh');
+}
+document.addEventListener('focusout', function () { if (S.renderLater) setTimeout(function () { if (S.renderLater) softRender(); }, 250); });
+/* 서버에서 새로 받은 월 자료를 적용 (달라진 게 없으면 화면은 그대로) */
+function applyFresh(r, def) {
+  var target = (def && S.ym === S.bootYm) ? r.ym : S.ym;
+  if (S.as && !r.via) { S.as = ''; ls('gapja_as', null); }
+  cput('bs:' + r.ym, stripD(r)); if (def || r.ym === S.defYm) cput('bs:@', stripD(r));   // 받자마자 저장 (잠깐 본 달도 다음에 바로 보이게)
+  if (r.ym !== target) return;
+  var changed = !S.d || S.d.ym !== r.ym || JSON.stringify(S.d) !== JSON.stringify(r);
+  S.d = r; S.ym = r.ym; if (r.users) S.users = r.users; preloadFunds();
+  if (changed) softRender();
+}
+/* 지금 보는 달을 뒤에서 새로고침 (def=true: 앱을 막 열었을 때 — "이번 달"이 바뀌었는지도 확인) */
+function syncNow(def) {
+  if (!S.auth || !S.d || S.syncBusy) return;
+  var ym = S.ym, seq = S.wseq; S.syncBusy = true;
+  tracked(api('bootstrap', def ? {} : { ym: ym }, true)).then(function (r) {
+    S.syncBusy = false;
+    if (!r || r.ok === false) throw authErr(r);
+    netOk(); S.lastSync = Date.now(); if (def) S.defYm = r.ym;
+    if (!S.pendLoaded) { S.pendLoaded = true; if (!S.pending.length) loadPending(); }
+    if (S.wseq !== seq || S.wfly > 0 || S.sending) { setTimeout(function () { syncNow(false); }, 900); return; }   // 저장하는 중이면 낡은 자료로 덮어쓰지 않고 잠시 뒤 다시
+    applyFresh(r, def);
+    if (S.pending.length && S.tab === 'entry') softRender();
+    if (S.d.user.admin && (S.tab === 'admin' || S.tab === 'close' || (S.tab === 'list' && S.listAll))) { S.adminFresh[S.ym] = 0; adminPrep(); }
+    if (S.tab === 'fund' || S.tab === 'memo') { S.bgl = {}; if (S.tab === 'fund') bgLoad('fund', 'fundList', applyFund, 'fund'); else bgLoad('memo', 'memoList', applyMemo, 'memo'); }
+    prefetchSoon();
+  }).catch(function (e) {
+    S.syncBusy = false;
+    if (e.auth) return authFail(e.message);
+    if (!S.pendLoaded) { S.pendLoaded = true; if (!S.pending.length) loadPending(); }
+    syncErr(e);
+  });
+}
+function bootFromCache(c) {
+  var v = c.v; v.extraNew = [];
+  S.d = v; S.ym = v.ym; S.defYm = v.ym; S.bootYm = v.ym; S.cacheT = c.t; if (v.users) S.users = v.users;
+  S.tab = 'entry'; S.form = null; S.editing = null; S.detail = null; S.fundsLoaded = false;
+  if (v.user && v.user.admin && !S.as) { var ca = cget('adm:' + v.ym); if (ca && ca.v && ca.v.funds) S.funds = ca.v.funds; }
+  $('#login').classList.add('hide'); $('#app').classList.remove('hide'); render();
+  preloadFunds();
+}
+/* 쓸 가능성이 높은 자료(앞뒤 달, 관리자 자료)를 한가할 때 미리 받아 둠 → 탭·달을 옮길 때 바로 보임 */
+function prefetchSoon() { clearTimeout(prefetchSoon._t); prefetchSoon._t = setTimeout(prefetch, 2500); }
+function prefetch() {
+  if (!S.auth || !S.d || document.hidden || S.wfly > 0) return;
+  var ms = S.d.months.map(function (m) { return m.ym; }), i = ms.indexOf(S.ym), chain = Promise.resolve();
+  [ms[i - 1], ms[i + 1]].forEach(function (ym) {
+    if (!ym) return; var c = cget('bs:' + ym); if (c && Date.now() - c.t < 120000) return;
+    chain = chain.then(function () { if (S.wfly > 0 || !S.auth) return; return api('bootstrap', { ym: ym }, true).then(function (r) { if (r && r.ok !== false) cput('bs:' + ym, stripD(r)); }).catch(function () { }); });
+  });
+  if (S.d.user.admin && !S.as) chain.then(function () { if (S.auth) adminPrep(); });
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.auth && S.d && Date.now() - S.lastSync > 45000) syncNow(false); });
+window.addEventListener('online', function () { if (S.auth && S.d) syncNow(false); });
+/* 관리자 자료(관리·마감·전체내역): 저장해 둔 게 있으면 바로 보여 주고 뒤에서 새로 받음 */
+function adminOk() { return !!(S.admin && S.admin.ym === S.ym && S.extraAdm && S.extraAdm.ym === S.ym); }
+function adminFromCache() {
+  var c = cget('adm:' + S.ym); if (!c || !c.v || !c.v.admin || !c.v.extraAdm) return false;
+  var b = c.v; S.admin = b.admin; S.others = b.others || []; S.funds = b.funds || []; S.extraAdm = b.extraAdm; S.hc = b.hc || null;
+  return adminOk();
+}
+function adminPrep() {
+  if (!adminOk()) adminFromCache();
+  var ok = adminOk();
+  if (S.adminStale || Date.now() - (S.adminFresh[S.ym] || 0) > 4000) adminRefresh();
+  return ok;
+}
+function adminFetch(ym) {
+  return Promise.all([api('adminDashboard', { ym: ym }, true), api('adminOthers', {}, true), api('extraAdmin', { ym: ym }, true), api('hcGet', { ym: ym }, true).catch(function () { return null; })]).then(function (x) {
+    for (var i = 0; i < 3; i++) if (!x[i] || x[i].ok === false) throw authErr(x[i]);
+    return { admin: x[0], others: x[1].others || [], funds: x[1].funds || [], extraAdm: x[2], hc: (x[3] && x[3].ok !== false) ? x[3] : null };
+  });
+}
+function adminStore(b) { S.admin = b.admin; S.others = b.others; S.funds = b.funds; S.extraAdm = b.extraAdm; S.hc = b.hc; S.adminStale = false; S.adminFresh[b.admin.ym] = Date.now(); }
+function adminRefresh() {
+  var ym = S.ym; if (S.admBusy === ym || Date.now() - (S.admErrT || 0) < 8000) return;
+  S.admBusy = ym; var seq = S.wseq;
+  tracked(adminFetch(ym)).then(function (b) {
+    S.admBusy = '';
+    if (S.ym !== ym) { cput('adm:' + ym, b); return; }
+    if (S.wseq !== seq || S.wfly > 0) { setTimeout(adminRefresh, 900); return; }
+    var same = adminOk() && JSON.stringify([S.admin, S.others, S.funds, S.extraAdm, S.hc]) === JSON.stringify([b.admin, b.others, b.funds, b.extraAdm, b.hc]);
+    adminStore(b); netOk();
+    if (!same && (S.tab === 'admin' || S.tab === 'close' || (S.tab === 'list' && S.listAll))) softRender();
+  }).catch(function (e) {
+    S.admBusy = ''; S.admErrT = Date.now();
+    if (e.auth) return authFail(e.message);
+    syncErr(e);
+    if (!adminOk()) {
+      if (S.tab === 'list' && S.listAll) { S.listAll = false; toast('전체 내역을 불러오지 못했습니다.', true); render(); }
+      else if (S.tab === 'admin' || S.tab === 'close') retryBox('불러오지 못했습니다. 인터넷을 확인하세요.', function () { S.admErrT = 0; adminRefresh(); });
+    }
+  });
+}
+/* 별도예산·참고메모: 같은 방식 */
+function bgLoad(name, fn, apply, tab) {
+  var L = S.bgl[name] || (S.bgl[name] = { busy: false, t: 0 });
+  if (L.busy || Date.now() - L.t < 4000) return;
+  L.busy = true; var seq = S.wseq;
+  tracked(api(fn, {}, true)).then(function (r) {
+    L.busy = false;
+    if (!r || r.ok === false) throw authErr(r);
+    netOk();
+    if (S.wseq !== seq || S.wfly > 0) { L.t = 0; setTimeout(function () { if (S.tab === tab) bgLoad(name, fn, apply, tab); }, 900); return; }
+    L.t = Date.now(); apply(r);
+  }).catch(function (e) {
+    L.busy = false; L.t = Date.now() - 1000;
+    if (e.auth) return authFail(e.message);
+    syncErr(e);
+    if (S.tab === tab && !S[name]) retryBox('불러오지 못했습니다. 인터넷을 확인하세요.', function () { L.t = 0; bgLoad(name, fn, apply, tab); });
+  });
+}
+function applyFund(r) { var same = S.fund && JSON.stringify(S.fund) === JSON.stringify(r); S.fund = r; S.funds = r.funds.map(function (x) { return x.name; }); if (!same && S.tab === 'fund') softRender(); }
+function applyMemo(r) { var same = S.memo && JSON.stringify(S.memo) === JSON.stringify(r); S.memo = r; if (!same && S.tab === 'memo') softRender(); }
 
 /* ===== 로그인 ===== */
 function showLogin(msg) {
@@ -229,8 +449,9 @@ function doLogin(name, pin, auto) {
     ls('gapja_name', name); if (auto !== false) ls('gapja_pin', pin);
     S.d = r; S.ym = r.ym; S.tab = 'entry'; S.form = null; S.editing = null; S.detail = null;
     S.fundsLoaded = false; preloadFunds();
+    S.defYm = r.ym; S.bootYm = r.ym; S.lastSync = Date.now(); S.pendLoaded = true; S.bgl = {}; S.adminFresh = {}; cput('bs:' + r.ym, stripD(r)); cput('bs:@', stripD(r));
     if (!S.pending.length) loadPending();
-    $('#login').classList.add('hide'); $('#app').classList.remove('hide'); render();
+    $('#login').classList.add('hide'); $('#app').classList.remove('hide'); render(); prefetchSoon();
   });
 }
 $('#lgBtn').onclick = function () {
@@ -239,7 +460,7 @@ $('#lgBtn').onclick = function () {
   doLogin(n, p).catch(function (e) { toast(e.message, true); });
 };
 $('#lgPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#lgBtn').click(); });
-function logout() { ls('gapja_pin', null); ls('gapja_as', null); S.as = ''; S.memo = null; S.fund = null; S.extraAdm = null; S.funds = []; S.fundsLoaded = false; S.hc = null; S.listAll = false; S.hist = []; S.detail = null; S.others = []; S.pending = []; S.sending = false; S.auth = null; S.d = null; $('#lgPin').value = ''; closeModal(); showLogin(); }
+function logout() { cclear(); S.admin = null; S.pendLoaded = false; S.bgl = {}; S.adminFresh = {}; S.off = false; $('#offBar').classList.add('hide'); ls('gapja_pin', null); ls('gapja_as', null); S.as = ''; S.memo = null; S.fund = null; S.extraAdm = null; S.funds = []; S.fundsLoaded = false; S.hc = null; S.listAll = false; S.hist = []; S.detail = null; S.others = []; S.pending = []; S.sending = false; S.auth = null; S.d = null; $('#lgPin').value = ''; closeModal(); showLogin(); }
 
 /* ===== 데이터 갱신 ===== */
 function preloadFunds() {
@@ -249,9 +470,30 @@ function preloadFunds() {
 }
 function applyData(r) { S.d = r; S.ym = r.ym; if (r.users) S.users = r.users; preloadFunds(); }
 function reload(ym) {
-  return call('bootstrap', { ym: ym || S.ym }).then(function (r) { applyData(r); if (S.tab === 'admin') return loadAdmin(); }).then(render);
+  return call('bootstrap', { ym: ym || S.ym }, true).then(function (r) { applyData(r); if (S.tab === 'admin') return loadAdmin(); }).then(render);
 }
-function setMonth(ym) { S.form = null; S.editing = null; S.detail = null; reload(ym).catch(function (e) { toast(e.message, true); }); }
+/* 달 이동: 전에 본 달이면 바로 보여 주고, 처음 보는 달이면 뼈대 화면 → 자료가 오면 채움 (기다림 창 없음) */
+function setMonth(ym) {
+  S.form = null; S.editing = null; S.detail = null;
+  var tok = ++S.navTok, c = cget('bs:' + ym);
+  if (c && c.v) { var v = c.v; v.extraNew = []; S.d = v; S.cacheT = c.t; }
+  S.ym = ym; render(); window.scrollTo(0, 0);
+  fetchMonth(ym, tok);
+}
+function fetchMonth(ym, tok) {
+  var seq = S.wseq;
+  tracked(api('bootstrap', { ym: ym }, true)).then(function (r) {
+    if (!r || r.ok === false) throw authErr(r);
+    netOk(); S.lastSync = Date.now();
+    if (tok !== S.navTok || S.ym !== ym) { cput('bs:' + ym, stripD(r)); return; }
+    if (S.wseq !== seq || S.wfly > 0) { setTimeout(function () { if (tok === S.navTok && S.ym === ym) fetchMonth(ym, tok); }, 900); return; }
+    applyFresh(r, false); prefetchSoon();
+  }).catch(function (e) {
+    if (e.auth) return authFail(e.message);
+    syncErr(e);
+    if (tok === S.navTok && S.ym === ym && S.d && S.d.ym !== ym) retryBox('불러오지 못했습니다. 인터넷을 확인하세요.', function () { fetchMonth(ym, tok); });
+  });
+}
 $('#mPrev').onclick = function () { stepMonth(-1); };
 $('#mNext').onclick = function () { stepMonth(1); };
 function stepMonth(dir) {
@@ -281,7 +523,7 @@ function switchUser(name) {
   if (next === S.as) return closeModal();
   var prev = S.as; S.as = next; ls('gapja_as', next || null);
   call('bootstrap', {}).then(function (r) {
-    applyData(r); S.tab = 'entry'; S.form = null; S.editing = null; S.detail = null; S.admin = null; S.others = []; S.memo = null; S.fund = null; S.extraAdm = null; S.hc = null; S.listAll = false; S.hist = [];
+    applyData(r); S.tab = 'entry'; S.form = null; S.editing = null; S.detail = null; S.admin = null; S.others = []; S.memo = null; S.fund = null; S.extraAdm = null; S.hc = null; S.listAll = false; S.hist = []; S.bgl = {}; S.adminFresh = {}; S.defYm = r.ym; S.bootYm = r.ym;
     closeModal(); loadPending(); render(); window.scrollTo(0, 0);
     toast(next ? next + ' 님 이름으로 전환했습니다' : '내 계정으로 돌아왔습니다');
   }).catch(function (e) { S.as = prev; ls('gapja_as', prev || null); toast(e.message, true); });
@@ -309,10 +551,12 @@ function render() {
   if (d.user.admin) { tabs.push(['fund', '🎁', '별도예산']); tabs.push(['memo', '📝', '참고메모']); tabs.push(['admin', '⚙️', '관리']); }
   $('#nav').classList.toggle('n7', tabs.length >= 7);
   $('#nav').innerHTML = tabs.map(function (t) { return '<button data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span class="ic">' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
-  Array.prototype.forEach.call($('#nav').children, function (b) { b.onclick = function () { S.tab = b.dataset.t; if (S.tab === 'entry') S.detail = null; if (S.tab === 'admin') { loadAdmin().then(render).catch(function (e) { toast(e.message, true); }); } else render(); window.scrollTo(0, 0); }; });
+  Array.prototype.forEach.call($('#nav').children, function (b) { b.onclick = function () { S.tab = b.dataset.t; if (S.tab === 'entry') S.detail = null; if (S.tab === 'admin' || S.tab === 'close') S.adminFresh[S.ym] = 0; if (S.tab === 'fund' || S.tab === 'memo') delete S.bgl[S.tab]; render(); window.scrollTo(0, 0); if (S.d && Date.now() - S.lastSync > 30000) syncNow(false); }; });
+  if (d.ym && d.ym !== S.ym) { $('#savebar').classList.add('hide'); $('#main').innerHTML = skel(); return; }   // 아직 이 달 자료가 안 왔으면 뼈대 화면
   $('#savebar').classList.toggle('hide', S.tab !== 'entry' || !canEnter() || !!S.detail);
   pushHist(); updateBack();
   ({ entry: viewEntry, list: viewList, bal: viewBal, close: viewClose, fund: viewFund, memo: viewMemo, admin: viewAdmin })[S.tab]();
+  persistSoon();
   setTimeout(maybeExtraPop, 350);
 }
 function canEnter() { return S.d.monthStatus === '진행' || S.editing; }
@@ -831,10 +1075,7 @@ function itemHtml(e, admin) {
 function viewList() {
   var d = S.d, isAdm = !!d.user.admin, all = isAdm && S.listAll, src;
   if (all) {
-    if (!S.admin || S.admin.ym !== S.ym || S.adminStale) {
-      $('#main').innerHTML = '<div class="empty">전체 내역을 불러오는 중…</div>';
-      return loadAdmin().then(function () { S.adminStale = false; if (S.tab === 'list') viewList(); }).catch(function (e) { toast(e.message, true); S.listAll = false; if (S.tab === 'list') viewList(); });
-    }
+    if (!adminPrep()) { $('#main').innerHTML = skel(); return; }
     src = S.admin.entries.slice().sort(cmpC);
   } else src = viewMine();
   var list = src.filter(function (e) { return S.filter === '전체' || e.kind === S.filter; }).slice().reverse();
@@ -936,10 +1177,9 @@ var FUND_C = { '시상금': ['#B4A7D6', '#EDE7F6'], '기부금': ['#9DC3E6', '#D
 function dayDiff(until) { return Math.round((new Date(until + 'T00:00:00') - new Date(seoulToday() + 'T00:00:00')) / 86400000); }
 function viewFund() {
   if (!S.d.user.admin) { S.tab = 'entry'; return render(); }
-  if (!S.fund) {
-    $('#main').innerHTML = '<div class="empty">별도예산을 불러오는 중…</div>';
-    return call('fundList').then(function (r) { S.fund = r; S.funds = r.funds.map(function (x) { return x.name; }); if (S.tab === 'fund') viewFund(); }).catch(function (e) { toast(e.message, true); });
-  }
+  if (!S.fund) { var cf = cget('fund'); if (cf && cf.v && cf.v.funds && cf.v.total) { S.fund = cf.v; S.funds = cf.v.funds.map(function (x) { return x.name; }); } }
+  bgLoad('fund', 'fundList', applyFund, 'fund');
+  if (!S.fund) { $('#main').innerHTML = skel(); return; }
   var f = S.fund, t = f.total;
   var h = '<div class="banner info">🎁 <b>별도예산</b>은 시상금·기부금처럼 <b>회의비·운영비에 포함되지 않는</b> 예산입니다. 1년 안에 쓰면 되고, 관리자만 보입니다.</div>';
   h += '<div class="card" style="border:1.5px solid #c4b5fd;background:#faf5ff"><h3 style="color:#6d28d9">🎁 별도예산 전체</h3><div class="three" style="--c:#6d28d9"><div>받은 금액<b>' + won(t.amount) + '</b></div><div>사용한 금액<b>' + won(t.used) + '</b></div><div>남은 금액<b class="' + (t.remain < 0 ? 'neg' : '') + '">' + won(t.remain) + '</b></div></div></div>';
@@ -1137,10 +1377,9 @@ function yearsModal() {
 var MEMO_C = { '본부청구': ['#F4B183', '#FCE4D6'], '시상금': ['#B4A7D6', '#EDE7F6'], '야식결재': ['#A9D08E', '#E2EFDA'], '기타': ['#BFBFBF', '#EDEDED'] };
 function viewMemo() {
   if (!S.d.user.admin) { S.tab = 'entry'; return render(); }
-  if (!S.memo) {
-    $('#main').innerHTML = '<div class="empty">참고메모를 불러오는 중…</div>';
-    return call('memoList').then(function (r) { S.memo = r; if (S.tab === 'memo') viewMemo(); }).catch(function (e) { toast(e.message, true); });
-  }
+  if (!S.memo) { var cm = cget('memo'); if (cm && cm.v && cm.v.memos && cm.v.kinds) S.memo = cm.v; }
+  bgLoad('memo', 'memoList', applyMemo, 'memo');
+  if (!S.memo) { $('#main').innerHTML = skel(); return; }
   var m = S.memo, kinds = m.kinds, f = S.memoFilter, list = m.memos.filter(function (x) { return f === '전체' || x.kind === f; });
   var tot = function (arr) { return arr.reduce(function (s, x) { return s + x.amount; }, 0); };
   var h = '<div class="banner info">📝 <b>참고메모</b>는 카드로 결제했지만 <b>예산에 반영하지 않는</b> 기록입니다. (본부 청구, 시상금, 야식 결재 등) · 관리자만 보입니다.</div>';
@@ -1244,10 +1483,7 @@ function bindAdminClose() {
 }
 function viewClose() {
   var d = S.d, st = d.closure.status, open = d.monthStatus === '진행', signed = !!d.closure.signed, isAdm = !!d.user.admin, h = '';
-  if (isAdm && (!S.admin || S.admin.ym !== S.ym || !S.extraAdm || S.extraAdm.ym !== S.ym || S.adminStale)) {
-    $('#main').innerHTML = '<div class="empty">불러오는 중…</div>';
-    return loadAdmin().then(function () { if (S.tab === 'close') viewClose(); }).catch(function (e) { toast(e.message, true); });
-  }
+  if (isAdm && !adminPrep()) { $('#main').innerHTML = skel(); return; }
   var noCarry = /-12$/.test(S.ym) && !(d.cfg && d.cfg.yearCarry);   // 12월 잔액은 다음 해 1월로 이월되지 않음
   var carryNote = noCarry ? '12월에 남은 금액은 <b>다음 해 1월로 이월되지 않습니다.</b> (같은 해 안에서만 이월)' : '<b>남은 금액은 이월됩니다.</b>';
   h += isAdm ? adminCloseHtml() : settleHtml() + extraUserHtml();
@@ -1327,14 +1563,14 @@ function closeWithSig(ym, uri) {
 }
 
 /* ===== 관리자 ===== */
-function loadAdmin() { return Promise.all([call('adminDashboard', { ym: S.ym }), call('adminOthers', {}), call('extraAdmin', { ym: S.ym }), api('hcGet', { ym: S.ym }, true).catch(function () { return null; })]).then(function (x) { S.admin = x[0]; S.others = x[1].others || []; S.funds = x[1].funds || []; S.extraAdm = x[2]; S.hc = (x[3] && x[3].ok !== false) ? x[3] : null; S.adminStale = false; }); }
+function loadAdmin() { return adminFetch(S.ym).then(adminStore); }
 /* 화면은 그대로 두고 뒤에서 조용히 최신 상태로 맞춤 */
 function refreshAdminQuiet() {
   var ym = S.ym;
   return Promise.all([api('bootstrap', { ym: ym }, true), api('adminDashboard', { ym: ym }, true), api('adminOthers', {}, true), api('extraAdmin', { ym: ym }, true), api('hcGet', { ym: ym }, true).catch(function () { return null; })]).then(function (x) {
     if (x.slice(0, 4).some(function (r) { return !r || r.ok === false; }) || S.ym !== ym) return;
     S.hc = (x[4] && x[4].ok !== false) ? x[4] : null;
-    applyData(x[0]); S.admin = x[1]; S.others = x[2].others || []; S.funds = x[2].funds || []; S.extraAdm = x[3]; S.adminStale = false;
+    applyData(x[0]); S.admin = x[1]; S.others = x[2].others || []; S.funds = x[2].funds || []; S.extraAdm = x[3]; S.adminStale = false; S.adminFresh[ym] = Date.now();
     if (!S.detail || S.tab !== 'entry') { if (S.tab === 'admin' || S.tab === 'bal' || S.tab === 'list' || S.tab === 'close') render(); } else viewDetail();
   }).catch(function () { });
 }
@@ -1385,7 +1621,8 @@ function classifyNow(e, kind, item) {
 function sumRow(label, t) { return '<tr class="tot"><td>' + label + '</td><td class="c-blue">' + won(t.carry) + '</td><td>' + won(t.limit) + '</td><td class="c-red">' + won(t.used) + '</td><td class="' + (t.remain < 0 ? 'neg' : '') + '">' + won(t.remain) + '</td></tr>'; }
 function limRow(kind, g) { return '<tr data-lim="' + kind + '|' + esc(g.item) + '"><td>' + esc(g.label) + '</td><td class="c-blue">' + won(g.carry) + '</td><td>' + won(g.limit) + '</td><td class="c-red">' + won(g.used) + '</td><td class="' + (g.remain < 0 ? 'neg' : '') + '">' + won(g.remain) + '</td></tr>'; }
 function viewAdmin() {
-  var a = S.admin, h = ''; if (!a) { $('#main').innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  var a, h = ''; if (!adminPrep()) { $('#main').innerHTML = skel(); return; }
+  a = S.admin;
   var open = a.monthStatus === '진행';
   h += '<div class="card"><h3>📋 ' + esc(ymLabel(a.ym)) + ' 마감 현황 <span class="tag ' + esc(a.monthStatus) + '">' + esc(a.monthStatus || '미생성') + '</span></h3>' + a.closures.map(function (c) {
     return '<div class="grp"><div class="n">' + esc(c.name) + ' <span class="tag ' + esc(c.status) + '">' + esc(c.status) + '</span></div><div class="r"><b class="c-red">' + won(c.amount) + '원</b><small>' + c.count + '건</small></div>' + ((open && (c.status === '마감')) ? '<button class="btn sm sec" data-rp="' + esc(c.name) + '">반려</button>' : '') + '</div>';
@@ -1482,10 +1719,14 @@ function editLimit(key) {
 /* ===== 시작 ===== */
 (function init() {
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) { } }
+  cclear(true);   // 앱이 새 버전으로 바뀌었으면, 예전 방식으로 저장해 둔 자료는 지움
   var n = ls('gapja_name'), p = ls('gapja_pin');
   if (n && p && (API_URL || ls('gapja_api'))) {
-    $('#busy').classList.remove('hide');
-    doLogin(n, p).then(function () { $('#busy').classList.add('hide'); }).catch(function (e) { $('#busy').classList.add('hide'); showLogin(/PIN|맞지/.test(e.message) ? 'PIN이 바뀌었거나 맞지 않습니다. 다시 로그인하세요.' : e.message); });
+    S.auth = { name: n, pin: p }; S.as = ls('gapja_as') || '';
+    var c = cget('bs:@');
+    if (c && c.v && c.v.user && c.v.ym) { bootFromCache(c); syncNow(true); return; }      // 지난번 화면을 바로 보여 주고, 뒤에서 새로고침
+    $('#boot').classList.remove('hide');                                                 // 처음이거나 저장해 둔 자료가 없을 때만 뼈대 화면
+    doLogin(n, p).then(function () { $('#boot').classList.add('hide'); }).catch(function (e) { $('#boot').classList.add('hide'); showLogin(/PIN|맞지/.test(e.message) ? 'PIN이 바뀌었거나 맞지 않습니다. 다시 로그인하세요.' : e.message); });
   } else showLogin();
 })();
 </script>
