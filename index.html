@@ -158,12 +158,16 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background
 #ledBar .lp{display:flex;gap:6px}
 #ledBar .lp button{border:1.5px solid rgba(255,255,255,.65);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800}
 #ledBar .lp button.on{background:#fff;color:#C62828;border-color:#fff}
-body.fn .btn:not(.sec):not(.red):not(.green):not(.link):not(.amber){background:var(--fn)}
-body.fn .chip.on{background:var(--fn);border-color:var(--fn)}
-body.fn .seg button.on,body.fn nav button.on{color:var(--fn)}
-body.fn .card h3,body.fn .hint b,body.fn .lbl2{color:var(--fn)}
-body.fn .lbl2{border-left-color:var(--fn)}
-body.fn input:focus,body.fn select:focus{border-color:var(--fn)}
+/* 장례 장부 색: 버튼 = 진한 파랑 / 입력칸 = 연한 분홍 / 문자 붙여넣기 = 연한 파랑 점선 / 금액 = 빨간 글씨 */
+body.fn .btn:not(.sec):not(.red):not(.green):not(.link):not(.amber){background:#1E3A8A}
+body.fn .chip.on{background:#1E3A8A;border-color:#1E3A8A;color:#fff}
+body.fn .seg button.on,body.fn nav button.on{color:#1E3A8A}
+body.fn input[type=text],body.fn input[type=password],body.fn input[type=date],body.fn input[type=time],body.fn input[type=tel],body.fn input[type=url],body.fn select,body.fn textarea,body.fn .fixd{background:#FDEEF1;border-color:#F4C2CD}
+body.fn input:focus,body.fn select:focus,body.fn textarea:focus{border-color:#1E3A8A;background:#FFF5F7}
+body.fn .amt{color:#D10000!important}
+body.fn .paste{border:2px dashed #60A5FA;background:#EAF3FF}
+body.fn .paste textarea{background:#fff;border-color:#93C5FD}
+body.fn .paste .got{background:#fff;border-color:#BFDBFE}
 .tag.fnt{background:#fee2e2;color:#B42318}
 .fixd{display:flex;align-items:center;gap:8px;height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:#f8fafc;font-size:17px;font-weight:700}
 .fixd small{color:var(--sub);font-weight:600;font-size:12px}
